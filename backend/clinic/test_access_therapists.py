@@ -2,7 +2,9 @@
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser, Group
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 
 from .access import resolve_therapist
 from .models import Therapist
@@ -363,3 +365,216 @@ class TherapistRelationshipFreshnessTests(TestCase):
         self.assertIsInstance(result, Therapist)
         self.assertEqual(result.pk, therapist.pk)
         self.assertEqual(result.user_id, user.pk)
+
+
+class TherapistPerformanceAndEdgeCaseTests(TestCase):
+    """Query limits and unsaved-user handling for resolve_therapist."""
+
+    @classmethod
+    def setUpTestData(cls):
+        user_model = get_user_model()
+
+        cls.owner_group = Group.objects.create(name=Role.OWNER.value)
+        cls.receptionist_group = Group.objects.create(
+            name=Role.RECEPTIONIST.value
+        )
+        cls.ot_group = Group.objects.create(name=Role.OT.value)
+        cls.unknown_group = Group.objects.create(name="Auditors")
+        cls.user_model = user_model
+
+        def make_user(username, groups=(), **kwargs):
+            user = user_model.objects.create_user(
+                username=username, password=None, **kwargs
+            )
+            if groups:
+                user.groups.add(*groups)
+            return user
+
+        cls.inactive_ot = make_user(
+            "perf-inactive-ot",
+            groups=[cls.ot_group],
+            is_active=False,
+        )
+        cls.inactive_ot_therapist = Therapist.objects.create(
+            code="PERF-INA", user=cls.inactive_ot
+        )
+
+        cls.superuser_ot = user_model.objects.create_superuser(
+            username="perf-superuser-ot", password=None
+        )
+        cls.superuser_ot.groups.add(cls.ot_group)
+        cls.superuser_ot_therapist = Therapist.objects.create(
+            code="PERF-SUP", user=cls.superuser_ot
+        )
+
+        cls.owner = make_user(
+            "perf-owner", groups=[cls.owner_group]
+        )
+        cls.owner_therapist = Therapist.objects.create(
+            code="PERF-OWN", user=cls.owner
+        )
+
+        cls.receptionist = make_user(
+            "perf-receptionist", groups=[cls.receptionist_group]
+        )
+        cls.receptionist_therapist = Therapist.objects.create(
+            code="PERF-REC", user=cls.receptionist
+        )
+
+        cls.no_role = make_user("perf-no-role")
+        cls.unknown_only = make_user(
+            "perf-unknown-only", groups=[cls.unknown_group]
+        )
+        cls.dual_owner_ot = make_user(
+            "perf-dual-owner-ot",
+            groups=[cls.owner_group, cls.ot_group],
+        )
+
+        cls.ot_plain = make_user("perf-ot-plain", groups=[cls.ot_group])
+        cls.ot_plain_therapist = Therapist.objects.create(
+            code="PERF-OTP", user=cls.ot_plain
+        )
+
+        cls.ot_extra_group = make_user(
+            "perf-ot-extra",
+            groups=[cls.ot_group, cls.unknown_group],
+        )
+        cls.ot_extra_group_therapist = Therapist.objects.create(
+            code="PERF-OTE", user=cls.ot_extra_group
+        )
+
+        cls.ot_staff = make_user(
+            "perf-ot-staff", groups=[cls.ot_group], is_staff=True
+        )
+        cls.ot_staff_therapist = Therapist.objects.create(
+            code="PERF-OTS", user=cls.ot_staff
+        )
+
+        cls.ot_unlinked = make_user("perf-ot-unlinked", groups=[cls.ot_group])
+
+        cls.saved_ot = make_user("perf-saved-ot", groups=[cls.ot_group])
+        cls.saved_ot_therapist = Therapist.objects.create(
+            code="PERF-SAVED", user=cls.saved_ot
+        )
+
+    def test_missing_and_anonymous_users_require_zero_queries(self):
+        with self.assertNumQueries(0):
+            self.assertIsNone(resolve_therapist(None))
+        with self.assertNumQueries(0):
+            self.assertIsNone(resolve_therapist(AnonymousUser()))
+
+    def test_ineligible_accounts_require_zero_queries(self):
+        for user in (self.inactive_ot, self.superuser_ot):
+            with self.subTest(username=user.username):
+                self.assertTrue(
+                    Therapist.objects.filter(
+                        user_id=user.pk
+                    ).exists()
+                )
+                with self.assertNumQueries(0):
+                    self.assertIsNone(resolve_therapist(user))
+
+    def test_non_ot_and_ambiguous_roles_require_at_most_one_query(self):
+        cases = {
+            "perf-owner": None,
+            "perf-receptionist": None,
+            "perf-no-role": None,
+            "perf-unknown-only": None,
+            "perf-dual-owner-ot": None,
+        }
+        for username, expected in cases.items():
+            with self.subTest(username=username):
+                user = self.user_model.objects.get(username=username)
+                with CaptureQueriesContext(connection) as queries:
+                    result = resolve_therapist(user)
+                self.assertLessEqual(len(queries), 1)
+                self.assertIsNone(result)
+
+    def test_eligible_ot_with_therapist_requires_at_most_two_queries(self):
+        cases = {
+            "perf-ot-plain": self.ot_plain_therapist,
+            "perf-ot-extra": self.ot_extra_group_therapist,
+            "perf-ot-staff": self.ot_staff_therapist,
+        }
+        for username, expected in cases.items():
+            with self.subTest(username=username):
+                user = self.user_model.objects.get(username=username)
+                with CaptureQueriesContext(connection) as queries:
+                    result = resolve_therapist(user)
+                self.assertLessEqual(len(queries), 2)
+                self.assertIsInstance(result, Therapist)
+                self.assertEqual(result.pk, expected.pk)
+                self.assertEqual(result.user_id, user.pk)
+
+    def test_eligible_ot_without_therapist_requires_at_most_two_queries(self):
+        user = self.user_model.objects.get(username="perf-ot-unlinked")
+        self.assertIn(self.ot_group, user.groups.all())
+        self.assertFalse(
+            Therapist.objects.filter(user_id=user.pk).exists()
+        )
+        count_before = Therapist.objects.count()
+
+        with CaptureQueriesContext(connection) as queries:
+            result = resolve_therapist(user)
+
+        self.assertLessEqual(len(queries), 2)
+        self.assertIsNone(result)
+        self.assertEqual(Therapist.objects.count(), count_before)
+
+    def test_unsaved_user_without_primary_key_returns_none(self):
+        user = self.user_model(username="unsaved-no-pk")
+
+        self.assertIsNone(user.pk)
+        self.assertTrue(user._state.adding)
+        with self.assertNumQueries(0):
+            self.assertIsNone(resolve_therapist(user))
+
+    def test_unsaved_user_with_nonexisting_pk_returns_none(self):
+        max_pk = (
+            self.user_model.objects.order_by("-pk")
+            .values_list("pk", flat=True)
+            .first()
+            or 0
+        )
+        missing_pk = max_pk + 1000
+        self.assertFalse(
+            self.user_model.objects.filter(pk=missing_pk).exists()
+        )
+
+        user = self.user_model(
+            pk=missing_pk, username="unsaved-missing-pk"
+        )
+
+        self.assertIsNotNone(user.pk)
+        self.assertTrue(user._state.adding)
+        with self.assertNumQueries(0):
+            self.assertIsNone(resolve_therapist(user))
+        self.assertFalse(
+            self.user_model.objects.filter(pk=missing_pk).exists()
+        )
+
+    def test_unsaved_user_with_existing_ot_pk_returns_none(self):
+        saved = self.user_model.objects.get(username="perf-saved-ot")
+        expected = resolve_therapist(saved)
+        self.assertIsInstance(expected, Therapist)
+        self.assertEqual(expected.pk, self.saved_ot_therapist.pk)
+
+        unsaved = self.user_model(
+            pk=saved.pk, username="unsaved-copy-of-saved"
+        )
+
+        self.assertIsNot(unsaved, saved)
+        self.assertEqual(unsaved.pk, saved.pk)
+        self.assertTrue(saved._state.adding is False)
+        self.assertTrue(unsaved._state.adding)
+
+        with self.assertNumQueries(0):
+            self.assertIsNone(resolve_therapist(unsaved))
+
+        result = resolve_therapist(saved)
+        self.assertIsInstance(result, Therapist)
+        self.assertEqual(result.pk, self.saved_ot_therapist.pk)
+        self.assertEqual(
+            Therapist.objects.get(pk=self.saved_ot_therapist.pk).user_id,
+            saved.pk,
+        )
