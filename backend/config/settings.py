@@ -53,6 +53,24 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 # ---------------------------------------------------------------------------
+# Session and CSRF cookie hardening (local development values)
+# ---------------------------------------------------------------------------
+# HttpOnly keeps the session cookie out of reach of client-side script,
+# reducing the impact of cross-site scripting on session theft. It does not
+# prevent XSS by itself.
+SESSION_COOKIE_HTTPONLY = True
+# SameSite=Lax limits the cookie to same-site requests and top-level
+# navigations; it complements, but does not replace, CSRF validation.
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_PATH = "/"
+# The CSRF cookie can also be HttpOnly in this project because frontend
+# clients obtain CSRF tokens from the authentication API JSON responses
+# (/api/v1/auth/csrf/ and the login response) rather than reading the cookie.
+CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_PATH = "/"
+
+# ---------------------------------------------------------------------------
 # Applications and middleware
 # ---------------------------------------------------------------------------
 INSTALLED_APPS = [
