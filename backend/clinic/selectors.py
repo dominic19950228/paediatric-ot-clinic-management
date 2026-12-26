@@ -123,3 +123,45 @@ def visible_guardians_for(user) -> QuerySet[Guardian]:
         return Guardian.objects.filter(pk__in=guardian_ids)
 
     return Guardian.objects.none()
+
+
+def visible_client_guardians_for(user) -> QuerySet[ClientGuardian]:
+    """Return the ClientGuardian relationship records visible to the user.
+
+    Every authorised role must hold ``clinic.view_clientguardian``,
+    ``clinic.view_guardian`` and ``clinic.view_client``; the first two are
+    validated against the recognised business Group and the last through
+    ``visible_clients_for``. Relationships are filtered by their Client,
+    never by Guardian visibility, so a shared Guardian cannot expose
+    relationships belonging to Clients outside the user's scope. OT users
+    therefore see only primary and secondary links on their own active
+    assigned Clients. Every other case returns an empty QuerySet
+    (default deny).
+    """
+    if (
+        user is None
+        or user.pk is None
+        or getattr(getattr(user, "_state", None), "adding", True)
+    ):
+        return ClientGuardian.objects.none()
+
+    role = resolve_business_role(user)
+    if role is None:
+        return ClientGuardian.objects.none()
+
+    if _VIEW_CLIENTGUARDIAN_PERMISSION not in get_role_permissions(role):
+        return ClientGuardian.objects.none()
+    if not _has_role_permission(
+        user, role, _VIEW_CLIENTGUARDIAN_PERMISSION
+    ):
+        return ClientGuardian.objects.none()
+
+    if _VIEW_GUARDIAN_PERMISSION not in get_role_permissions(role):
+        return ClientGuardian.objects.none()
+    if not _has_role_permission(user, role, _VIEW_GUARDIAN_PERMISSION):
+        return ClientGuardian.objects.none()
+
+    visible_clients = visible_clients_for(user)
+    return ClientGuardian.objects.filter(
+        client_id__in=visible_clients.values("pk")
+    )
