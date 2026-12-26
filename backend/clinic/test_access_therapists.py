@@ -202,3 +202,164 @@ class TherapistEligibilityTests(TestCase):
         self.assertIsNone(orphan.user_id)
         self.assertEqual(orphan.pk, orphan_pk)
         self.assertEqual(Therapist.objects.count(), count_before)
+
+
+class TherapistRelationshipFreshnessTests(TestCase):
+    """resolve_therapist must reflect the latest database state."""
+
+    @classmethod
+    def setUpTestData(cls):
+        user_model = get_user_model()
+        cls.ot_group = Group.objects.create(name=Role.OT.value)
+        cls.user_model = user_model
+
+    def make_ot_user(self, username):
+        user = self.user_model.objects.create_user(
+            username=username, password=None
+        )
+        user.groups.add(self.ot_group)
+        return user
+
+    def test_newly_linked_therapist_is_resolved(self):
+        user = self.make_ot_user("fresh-link")
+        self.assertIsNone(resolve_therapist(user))
+
+        therapist = Therapist.objects.create(
+            code="FRESH-01", user_id=user.pk
+        )
+        result = resolve_therapist(user)
+
+        self.assertIsInstance(result, Therapist)
+        self.assertEqual(result.pk, therapist.pk)
+        self.assertEqual(result.user_id, user.pk)
+
+    def test_removed_relationship_returns_none(self):
+        user = self.make_ot_user("fresh-remove")
+        therapist = Therapist.objects.create(
+            code="FRESH-02", user_id=user.pk
+        )
+        self.assertEqual(resolve_therapist(user).pk, therapist.pk)
+
+        updated = Therapist.objects.filter(pk=therapist.pk).update(
+            user_id=None
+        )
+        self.assertEqual(updated, 1)
+
+        self.assertIsNone(resolve_therapist(user))
+        therapist.refresh_from_db()
+        self.assertIsNone(therapist.user_id)
+
+    def test_reassigned_relationship_resolves_new_therapist(self):
+        user = self.make_ot_user("fresh-reassign")
+        therapist_a = Therapist.objects.create(
+            code="FRESH-03A", user_id=user.pk
+        )
+        therapist_b = Therapist.objects.create(
+            code="FRESH-03B", user=None
+        )
+        self.assertEqual(resolve_therapist(user).pk, therapist_a.pk)
+
+        Therapist.objects.filter(pk=therapist_a.pk).update(user_id=None)
+        Therapist.objects.filter(pk=therapist_b.pk).update(
+            user_id=user.pk
+        )
+
+        result = resolve_therapist(user)
+        self.assertIsInstance(result, Therapist)
+        self.assertEqual(result.pk, therapist_b.pk)
+        self.assertNotEqual(result.pk, therapist_a.pk)
+
+        therapist_a.refresh_from_db()
+        self.assertIsNone(therapist_a.user_id)
+
+    def test_therapist_transferred_between_users(self):
+        user_a = self.make_ot_user("fresh-transfer-a")
+        user_b = self.make_ot_user("fresh-transfer-b")
+        therapist = Therapist.objects.create(
+            code="FRESH-04", user_id=user_a.pk
+        )
+
+        self.assertEqual(resolve_therapist(user_a).pk, therapist.pk)
+        self.assertIsNone(resolve_therapist(user_b))
+
+        Therapist.objects.filter(pk=therapist.pk).update(
+            user_id=user_b.pk
+        )
+
+        self.assertIsNone(resolve_therapist(user_a))
+        result = resolve_therapist(user_b)
+        self.assertIsInstance(result, Therapist)
+        self.assertEqual(result.pk, therapist.pk)
+        self.assertEqual(result.user_id, user_b.pk)
+
+    def test_stale_positive_reverse_cache_still_resolves_none(self):
+        user = self.make_ot_user("fresh-stale-positive")
+        therapist = Therapist.objects.create(
+            code="FRESH-05", user_id=user.pk
+        )
+
+        fresh_user = self.user_model.objects.get(pk=user.pk)
+        cached = fresh_user.therapist_profile
+        self.assertEqual(cached.pk, therapist.pk)
+        self.assertEqual(resolve_therapist(fresh_user).pk, therapist.pk)
+
+        Therapist.objects.filter(pk=therapist.pk).update(user_id=None)
+
+        self.assertEqual(fresh_user.therapist_profile.pk, therapist.pk)
+        self.assertIsNone(resolve_therapist(fresh_user))
+
+    def test_stale_negative_reverse_cache_still_resolves_therapist(self):
+        user = self.make_ot_user("fresh-stale-negative")
+
+        with self.assertRaises(Therapist.DoesNotExist):
+            user.therapist_profile
+        self.assertIsNone(resolve_therapist(user))
+
+        therapist = Therapist.objects.create(
+            code="FRESH-06", user_id=user.pk
+        )
+        self.assertTrue(
+            Therapist.objects.filter(
+                pk=therapist.pk, user_id=user.pk
+            ).exists()
+        )
+
+        with self.assertRaises(Therapist.DoesNotExist):
+            user.therapist_profile
+
+        result = resolve_therapist(user)
+        self.assertIsInstance(result, Therapist)
+        self.assertEqual(result.pk, therapist.pk)
+        self.assertEqual(result.user_id, user.pk)
+
+    def test_revoked_ot_membership_returns_none_despite_link(self):
+        user = self.make_ot_user("fresh-revoke")
+        therapist = Therapist.objects.create(
+            code="FRESH-07", user_id=user.pk
+        )
+        self.assertEqual(resolve_therapist(user).pk, therapist.pk)
+
+        user.groups.remove(self.ot_group)
+
+        self.assertTrue(
+            Therapist.objects.filter(
+                pk=therapist.pk, user_id=user.pk
+            ).exists()
+        )
+        self.assertIsNone(resolve_therapist(user))
+
+    def test_restored_ot_membership_resolves_original_therapist(self):
+        user = self.make_ot_user("fresh-restore")
+        therapist = Therapist.objects.create(
+            code="FRESH-08", user_id=user.pk
+        )
+        self.assertEqual(resolve_therapist(user).pk, therapist.pk)
+
+        user.groups.remove(self.ot_group)
+        self.assertIsNone(resolve_therapist(user))
+
+        user.groups.add(self.ot_group)
+        result = resolve_therapist(user)
+        self.assertIsInstance(result, Therapist)
+        self.assertEqual(result.pk, therapist.pk)
+        self.assertEqual(result.user_id, user.pk)
