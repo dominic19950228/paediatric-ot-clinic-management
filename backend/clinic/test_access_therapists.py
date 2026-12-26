@@ -1,0 +1,204 @@
+"""Regression tests for clinic.access.resolve_therapist eligibility."""
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import AnonymousUser, Group
+from django.test import TestCase
+
+from .access import resolve_therapist
+from .models import Therapist
+from .roles import Role
+
+
+class TherapistEligibilityTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        user_model = get_user_model()
+
+        cls.owner_group = Group.objects.create(name=Role.OWNER.value)
+        cls.receptionist_group = Group.objects.create(
+            name=Role.RECEPTIONIST.value
+        )
+        cls.ot_group = Group.objects.create(name=Role.OT.value)
+        cls.auditors_group = Group.objects.create(name="Auditors")
+
+        def make_user(username, groups=(), **kwargs):
+            user = user_model.objects.create_user(
+                username=username, password=None, **kwargs
+            )
+            if groups:
+                user.groups.add(*groups)
+            return user
+
+        def make_therapist(code, user):
+            return Therapist.objects.create(code=code, user=user)
+
+        cls.ot1_user = make_user("therapist-ot1", groups=[cls.ot_group])
+        cls.ot1 = make_therapist("T-OT1", cls.ot1_user)
+
+        cls.ot2_user = make_user("therapist-ot2", groups=[cls.ot_group])
+        cls.ot2 = make_therapist("T-OT2", cls.ot2_user)
+
+        cls.ot_auditors_user = make_user(
+            "therapist-ot-auditors",
+            groups=[cls.ot_group, cls.auditors_group],
+        )
+        cls.ot_auditors = make_therapist("T-OTA", cls.ot_auditors_user)
+
+        cls.ot_staff_user = make_user(
+            "therapist-ot-staff",
+            groups=[cls.ot_group],
+            is_staff=True,
+        )
+        cls.ot_staff = make_therapist("T-OTS", cls.ot_staff_user)
+
+        cls.owner_user = make_user(
+            "therapist-owner", groups=[cls.owner_group]
+        )
+        cls.owner_therapist = make_therapist("T-OWN", cls.owner_user)
+
+        cls.receptionist_user = make_user(
+            "therapist-receptionist", groups=[cls.receptionist_group]
+        )
+        cls.receptionist_therapist = make_therapist(
+            "T-REC", cls.receptionist_user
+        )
+
+        cls.ot_unlinked = make_user("therapist-ot-unlinked", groups=[cls.ot_group])
+
+        cls.no_role_user = make_user("therapist-no-role")
+        cls.no_role_therapist = make_therapist("T-NOR", cls.no_role_user)
+
+        cls.auditors_user = make_user(
+            "therapist-auditors-only", groups=[cls.auditors_group]
+        )
+        cls.auditors_therapist = make_therapist("T-AUD", cls.auditors_user)
+
+        cls.dual_owner_ot_user = make_user(
+            "therapist-dual-owner-ot",
+            groups=[cls.owner_group, cls.ot_group],
+        )
+        cls.dual_owner_ot_therapist = make_therapist(
+            "T-DUO", cls.dual_owner_ot_user
+        )
+
+        cls.dual_receptionist_ot_user = make_user(
+            "therapist-dual-receptionist-ot",
+            groups=[cls.receptionist_group, cls.ot_group],
+        )
+        cls.dual_receptionist_ot_therapist = make_therapist(
+            "T-DRT", cls.dual_receptionist_ot_user
+        )
+
+        cls.inactive_ot_user = make_user(
+            "therapist-inactive-ot",
+            groups=[cls.ot_group],
+            is_active=False,
+        )
+        cls.inactive_ot_therapist = make_therapist(
+            "T-INA", cls.inactive_ot_user
+        )
+
+        cls.superuser_ot = user_model.objects.create_superuser(
+            username="therapist-superuser-ot", password=None
+        )
+        cls.superuser_ot.groups.add(cls.ot_group)
+        cls.superuser_ot_therapist = make_therapist(
+            "T-SUP", cls.superuser_ot
+        )
+
+    def test_eligible_ot_users_resolve_to_linked_therapists(self):
+        cases = {
+            "therapist-ot1": self.ot1,
+            "therapist-ot2": self.ot2,
+            "therapist-ot-auditors": self.ot_auditors,
+            "therapist-ot-staff": self.ot_staff,
+        }
+        user_model = get_user_model()
+        for username, expected in cases.items():
+            with self.subTest(username=username):
+                user = user_model.objects.get(username=username)
+                result = resolve_therapist(user)
+                self.assertIsInstance(result, Therapist)
+                self.assertEqual(result.pk, expected.pk)
+                self.assertEqual(result.user_id, user.pk)
+                self.assertEqual(result.code, expected.code)
+
+    def test_ineligible_users_resolve_to_none(self):
+        cases = {
+            "therapist-owner": self.owner_therapist,
+            "therapist-receptionist": self.receptionist_therapist,
+            "therapist-ot-unlinked": None,
+            "therapist-no-role": self.no_role_therapist,
+            "therapist-auditors-only": self.auditors_therapist,
+            "therapist-dual-owner-ot": self.dual_owner_ot_therapist,
+            "therapist-dual-receptionist-ot": (
+                self.dual_receptionist_ot_therapist
+            ),
+            "therapist-inactive-ot": self.inactive_ot_therapist,
+            "therapist-superuser-ot": self.superuser_ot_therapist,
+        }
+        user_model = get_user_model()
+        for username, expected_therapist in cases.items():
+            with self.subTest(username=username):
+                user = user_model.objects.get(username=username)
+                if expected_therapist is not None:
+                    linked = Therapist.objects.get(
+                        user_id=user.pk
+                    )
+                    self.assertEqual(linked.pk, expected_therapist.pk)
+                self.assertIsNone(resolve_therapist(user))
+
+        self.assertIsNone(resolve_therapist(AnonymousUser()))
+        self.assertIsNone(resolve_therapist(None))
+
+    def test_each_ot_resolves_to_own_therapist_only(self):
+        user_model = get_user_model()
+        ot1 = user_model.objects.get(username="therapist-ot1")
+        ot2 = user_model.objects.get(username="therapist-ot2")
+
+        result1 = resolve_therapist(ot1)
+        result2 = resolve_therapist(ot2)
+
+        self.assertIsInstance(result1, Therapist)
+        self.assertIsInstance(result2, Therapist)
+        self.assertEqual(result1.pk, self.ot1.pk)
+        self.assertEqual(result2.pk, self.ot2.pk)
+        self.assertNotEqual(result1.pk, result2.pk)
+
+    def test_identity_matching_ignores_usernames_and_codes(self):
+        user_model = get_user_model()
+        unrelated_user = user_model.objects.create_user(
+            username="unrelated-login-name", password=None
+        )
+        unrelated_user.groups.add(self.ot_group)
+        odd_therapist = Therapist.objects.create(
+            code="T-ZZ-99", user=unrelated_user
+        )
+
+        result = resolve_therapist(unrelated_user)
+
+        self.assertIsInstance(result, Therapist)
+        self.assertEqual(result.pk, odd_therapist.pk)
+        self.assertEqual(result.code, "T-ZZ-99")
+        self.assertNotEqual(result.code, unrelated_user.username)
+
+    def test_unlinked_therapist_with_matching_code_is_ignored(self):
+        user_model = get_user_model()
+        ot_user = user_model.objects.create_user(
+            username="therapist-no-link", password=None
+        )
+        ot_user.groups.add(self.ot_group)
+
+        orphan = Therapist.objects.create(
+            code="therapist-no-link", user=None
+        )
+        orphan_pk = orphan.pk
+        count_before = Therapist.objects.count()
+
+        result = resolve_therapist(ot_user)
+
+        self.assertIsNone(result)
+        orphan.refresh_from_db()
+        self.assertIsNone(orphan.user_id)
+        self.assertEqual(orphan.pk, orphan_pk)
+        self.assertEqual(Therapist.objects.count(), count_before)
