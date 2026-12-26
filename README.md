@@ -11,7 +11,9 @@ The current implementation focuses on reliable data storage, administrative work
 - **Milestone 1 — Database and Django Admin:** completed.
 - **Milestone 2 — Authentication and Authorisation:** in progress.
 
-Milestone 1 provides the clinic data model, Django Admin configuration, database constraints, query optimisation and a tested synthetic data importer. Appointment booking rules, waiting-list automation, a REST API, a React frontend and reporting are planned for later milestones.
+Milestone 1 provides the clinic data model, Django Admin configuration, database constraints, query optimisation and a tested synthetic data importer. The current Milestone 2 work adds Django REST Framework integration, a session-based authentication API with CSRF protection, business roles backed by Django Groups and model-level permissions, session expiration and cookie security settings, and automated authentication and security tests.
+
+Appointment booking rules, waiting-list automation, clinic business REST API endpoints, a React frontend and reporting remain planned for later milestones. Object-level permissions are planned for the remaining work of Milestone 2.
 
 ## Implemented Features
 
@@ -29,45 +31,200 @@ Milestone 1 provides the clinic data model, Django Admin configuration, database
 - Transactional synthetic data import
 - Idempotent data import
 - Admin query optimisation
-- Automated database and regression testing
+- Session-based authentication API (login, logout, current user, CSRF token)
+- CSRF protection for anonymous and authenticated API requests
+- Business roles (Owner, Receptionist, OT) backed by Django Groups and model-level permissions
+- Role and demo-user management commands
+- Session expiration policy and hardened session/CSRF cookie configuration
+- Automated database, authentication and security regression testing
 
-These features are currently available through Django Admin and the `seed_demo` management command. They provide data storage, validation and administration, not a complete clinical workflow. Scheduling rules, waiting-list automation and patient-facing features are not yet implemented.
+These features are currently available through Django Admin, the `seed_demo` management command and the `/api/v1/` REST endpoints. They provide data storage, validation, administration and session authentication, not a complete clinical workflow. Scheduling rules, waiting-list automation, business API endpoints, object-level permissions and patient-facing features are not yet implemented.
 
 ## Technology Stack
 
 | Status | Technologies |
 | --- | --- |
-| Implemented | Python 3.12, Django 5.2.20, PostgreSQL 16, psycopg[binary] 3.3.11, Docker, Docker Compose, Django Authentication, Django TestCase |
-| Planned | Django REST Framework, React, TypeScript, Tailwind CSS, GitHub Actions |
+| Implemented | Python 3.12, Django 5.2.20, Django REST Framework 3.18.3, PostgreSQL 16, psycopg[binary] 3.3.11, Docker, Docker Compose, Django Authentication, Django TestCase |
+| Planned | React, TypeScript, Tailwind CSS, GitHub Actions |
 
 Python is run inside the `web` container. The setup instructions use Git, Docker Desktop with Docker Compose and PowerShell.
 
 ## System Architecture
 
-The current system is a server-rendered Django application. There is no REST API or React frontend in the implemented architecture.
+The implemented system combines a server-rendered Django Admin interface with a JSON REST API under `/api/v1/`. There is no React frontend in the implemented architecture.
 
 ```mermaid
 flowchart LR
     Browser["Browser<br/>Django Admin UI"]
+    Client["HTTP client<br/>REST API consumer"]
     subgraph Web["web container"]
         Admin["Django Admin"]
-        Auth["Django Authentication"]
+        API["Django REST Framework<br/>/api/v1/"]
+        Auth["Django Authentication<br/>session auth"]
+        Groups["Django Groups<br/>model permissions"]
         ORM["Django ORM<br/>clinic models"]
         Seed["seed_demo<br/>management command"]
+        Setup["setup_roles and<br/>setup_demo_users<br/>management commands"]
     end
     DB[("PostgreSQL 16<br/>db container")]
     JSON["Synthetic JSON dataset<br/>clinic.json"]
 
     Browser -->|"HTTP on localhost:8000"| Admin
+    Client -->|"HTTP on localhost:8000"| API
     Admin --> Auth
+    API --> Auth
+    Auth --> Groups
     Admin --> ORM
+    Groups --> ORM
     Auth --> ORM
     ORM -->|"SQL via psycopg"| DB
     JSON --> Seed
     Seed --> ORM
+    Setup --> ORM
 ```
 
-Django Admin and Django Authentication run in the `web` container. Database access goes through the Django ORM and psycopg to PostgreSQL in the `db` container. The `seed_demo` command reads the synthetic JSON dataset and imports records through the same models.
+Django Admin and the REST API run in the `web` container. The API uses Django's session authentication and CSRF protection; business roles are stored as Django Groups whose model-level permissions are enforced through Django's standard authorisation machinery. Database access goes through the Django ORM and psycopg to PostgreSQL in the `db` container. The `seed_demo` command reads the synthetic JSON dataset and imports records through the same models; `setup_roles` synchronises the business role groups and `setup_demo_users` creates the synthetic demo accounts.
+
+## API Endpoints
+
+The authentication endpoints return JSON responses, except that a successful logout returns an empty HTTP 204 response. The health endpoint returns JSON by default and may additionally expose the browsable API renderer when `DEBUG` is enabled.
+
+| Method | Endpoint | Authentication | CSRF required | Purpose | Success status |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/health/` | None | No | Lightweight liveness check (does not access the database) | 200 |
+| GET | `/api/v1/auth/csrf/` | None | No | Issue a masked CSRF token and set the CSRF cookie | 200 |
+| POST | `/api/v1/auth/login/` | None | Yes | Establish a Django session for valid credentials | 200 |
+| GET | `/api/v1/auth/me/` | Session | No (safe method) | Return the authenticated user's profile | 200 |
+| POST | `/api/v1/auth/logout/` | Session | Yes | Invalidate the current session | 204 |
+
+### Session authentication flow
+
+1. `GET /api/v1/auth/csrf/` and retain the CSRF cookie.
+2. `POST /api/v1/auth/login/` with the username and password as JSON. Send the masked `csrfToken` from the JSON response in the `X-CSRFToken` header together with the corresponding CSRF cookie; the masked token does not need to equal the raw cookie value.
+3. Retain the authenticated session cookie and the refreshed CSRF token returned by the login response.
+4. `GET /api/v1/auth/me/` to retrieve the authenticated user's profile.
+5. `POST /api/v1/auth/logout/` with the current CSRF token to invalidate the session.
+
+Example payloads and responses (synthetic values):
+
+CSRF token response — `GET /api/v1/auth/csrf/`:
+
+```json
+{ "csrfToken": "<masked-csrf-token>" }
+```
+
+Login request — `POST /api/v1/auth/login/`:
+
+```json
+{ "username": "demo_ot1", "password": "<user-supplied-password>" }
+```
+
+Successful login response — `POST /api/v1/auth/login/`:
+
+```json
+{
+    "user": {
+        "id": 1,
+        "username": "demo_ot1",
+        "first_name": "Demo",
+        "last_name": "Therapist One",
+        "roles": ["OT"],
+        "therapist_code": "OT1"
+    },
+    "csrfToken": "<fresh-masked-csrf-token>"
+}
+```
+
+Current-user response — `GET /api/v1/auth/me/`:
+
+```json
+{
+    "id": 1,
+    "username": "demo_ot1",
+    "first_name": "Demo",
+    "last_name": "Therapist One",
+    "roles": ["OT"],
+    "therapist_code": "OT1"
+}
+```
+
+The user profile exposes only `id`, `username`, `first_name`, `last_name`, recognised business `roles` and `therapist_code`. Passwords, password hashes, email addresses, session identifiers, staff and superuser flags, and permission internals are never returned. `therapist_code` is `null` when the user has no linked therapist profile.
+
+### Response codes
+
+| Code | Meaning on these endpoints |
+| --- | --- |
+| 200 OK | Successful read or login |
+| 204 No Content | Successful logout (empty body) |
+| 400 Bad Request | Missing, empty or invalid login fields, or unexpected fields in the login payload |
+| 401 Unauthorized | Unknown username, incorrect password or inactive account (single generic message) |
+| 403 Forbidden | Missing or invalid CSRF token, or unauthenticated access to a protected endpoint |
+| 405 Method Not Allowed | Unsupported HTTP method on an endpoint |
+| 406 Not Acceptable | Authentication endpoint request accepts only response formats other than JSON |
+
+## Business Roles and Permissions
+
+Three business roles are defined in `clinic.roles.Role` and stored as Django Groups:
+
+| Role | Model-level permissions (summary) |
+| --- | --- |
+| Owner | View, add and change permissions across clinic models |
+| Receptionist | View permissions across clinic models; add/change for clients, guardians, client-guardian links, appointments and waitlist entries |
+| OT | View permissions for sites, rooms, therapists, clients, guardians, client-guardian links and appointments; add/change for appointments only |
+
+Django Groups and model permissions provide the current authorisation foundation. Group membership is managed through Django Admin or the management commands described below. Object-level restrictions — for example limiting an OT to individually assigned clients and appointments — are planned for the remaining Milestone 2 work and are not yet enforced. The Owner role is a business role only: it does not imply Django superuser status, and business role membership does not grant Django Admin access by itself.
+
+### Management commands
+
+- `python manage.py setup_roles` synchronises the Owner, Receptionist and OT groups with their configured model-level permissions. It supports `--dry-run` to report changes without writing.
+- `python manage.py setup_demo_users` creates four fixed synthetic development accounts (one per role plus a second OT account), links the OT accounts to `OT1`/`OT2` therapist profiles, and prompts for passwords interactively. It supports `--dry-run`, is idempotent, and creates the missing `OT2` therapist profile when required.
+
+`setup_demo_users` prerequisites and behaviour:
+
+- `DJANGO_DEBUG` must be `true`; the command refuses to run otherwise.
+- The required business groups must already exist with their expected permissions, so `setup_roles` must be run first.
+- The `OT1` therapist record must already exist; `seed_demo` provides it. `OT2` may be created when missing.
+- New account password setup requires an interactive terminal because passwords are requested without echo.
+
+Recommended local setup sequence (run from the project root):
+
+```powershell
+docker compose exec -T web python manage.py migrate
+docker compose exec -T web python manage.py seed_demo
+docker compose exec -T web python manage.py setup_roles
+docker compose exec -T web python manage.py setup_demo_users --dry-run
+# Interactive password prompts require a TTY, so omit -T here
+docker compose exec web python manage.py setup_demo_users
+```
+
+## Session and CSRF Security
+
+The API uses Django's database-backed sessions and CSRF middleware. Relevant settings in `backend/config/settings.py`:
+
+| Setting | Value | Purpose |
+| --- | --- | --- |
+| `SESSION_COOKIE_HTTPONLY` | `True` | Session cookie is not readable by client-side script |
+| `CSRF_COOKIE_HTTPONLY` | `True` | CSRF cookie is not readable by script; tokens are obtained via JSON responses instead |
+| `SESSION_COOKIE_SAMESITE` / `CSRF_COOKIE_SAMESITE` | `"Lax"` | Cookies are sent on same-site requests and top-level navigations |
+| `SESSION_COOKIE_PATH` / `CSRF_COOKIE_PATH` | `"/"` | Cookies are sent for all application paths |
+| `SESSION_COOKIE_AGE` | `1800` | Server-side session expires 30 minutes after last activity |
+| `SESSION_SAVE_EVERY_REQUEST` | `True` | Eligible requests refresh the session expiry (sliding expiry) |
+| `SESSION_EXPIRE_AT_BROWSER_CLOSE` | `True` | Requests a browser-session cookie rather than a persistent cookie |
+| `SESSION_COOKIE_SECURE` / `CSRF_COOKIE_SECURE` | `not DEBUG` | Secure attribute enabled outside development |
+
+Behaviour notes:
+
+- Sessions expire 30 minutes after the last eligible HTTP request; the expiry slides forward with activity. Background requests such as polling or prefetching may also extend a session, so this is not a strict human-inactivity timeout.
+- `SESSION_EXPIRE_AT_BROWSER_CLOSE` asks the browser for a session cookie, but browser session restoration may preserve cookies; it does not guarantee server-side invalidation on browser close.
+- `HttpOnly` reduces the exposure of cookies to script-based attacks but does not prevent XSS by itself. `SameSite` complements CSRF validation rather than replacing it.
+- CSRF tokens are returned as masked tokens in JSON responses; login rotates the CSRF secret and returns a fresh token, and successful login also rotates the session key. Logout flushes the session so it cannot be reused.
+- Authentication responses include `Cache-Control: no-store` protections.
+- `SESSION_COOKIE_SECURE`/`CSRF_COOKIE_SECURE` are enabled when `DEBUG` is false, so production deployments require HTTPS. The `Secure` attribute controls cookie transmission only; it does not configure HTTPS or perform HTTP-to-HTTPS redirects.
+
+| Setting | Development (`DJANGO_DEBUG=true`) | Production (`DJANGO_DEBUG=false`) |
+| --- | --- | --- |
+| `DEBUG` | `True` | `False` |
+| `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` | `False` (plain HTTP on localhost) | `True` (requires HTTPS) |
 
 ## Database Design
 
@@ -231,7 +388,7 @@ Edit `.env` and replace every placeholder with local development values. `.env` 
 | Variable | Purpose |
 | --- | --- |
 | `DJANGO_SECRET_KEY` | Django cryptographic signing key; use a long random value |
-| `DJANGO_DEBUG` | Local development debug flag; set `true` to enable `seed_demo` |
+| `DJANGO_DEBUG` | Local development debug flag; set `true` to enable `seed_demo` and `setup_demo_users`. Missing or blank values default to `false`; invalid boolean values are rejected |
 | `POSTGRES_DB` | Database name, for example `ot_clinic_db` |
 | `POSTGRES_USER` | Database role used by Django |
 | `POSTGRES_PASSWORD` | Strong local database password |
@@ -271,19 +428,33 @@ Open <http://localhost:8000/admin/> and sign in with the superuser account. The 
 
 ## Automated Testing
 
+The complete clinic test suite contains 240 test methods.
+
 | Test suite | Tests |
 | --- | --- |
-| Client and Guardian tests | 17 |
-| Appointment and Waitlist tests | 30 |
-| Admin performance and access tests | 8 |
-| Synthetic data import tests | 36 |
-| **Total** | **91** |
+| Authentication API (`test_auth_api`) | 23 |
+| Authentication security (`test_auth_api_security`) | 17 |
+| Cookie security (`test_cookie_security`) | 4 |
+| Session expiration (`test_session_expiration`) | 10 |
+| Environment settings (`test_environment_settings`) | 8 |
+| Other clinic tests (models, admin, roles, demo data, API setup) | 178 |
+| **Total** | **240** |
 
-All tests use Django's isolated test database, which is created and destroyed by the test runner. They do not touch the development database.
+Database-backed tests use Django's isolated test database, which is created and destroyed by the test runner; they do not touch the development database. The environment settings tests run `config.settings` in isolated Python subprocesses and do not require database access.
 
 ```powershell
 # All clinic tests
 docker compose exec -T web python manage.py test clinic
+# Authentication API tests
+docker compose exec -T web python manage.py test clinic.test_auth_api
+# Authentication security tests
+docker compose exec -T web python manage.py test clinic.test_auth_api_security
+# Cookie security tests
+docker compose exec -T web python manage.py test clinic.test_cookie_security
+# Session expiration tests
+docker compose exec -T web python manage.py test clinic.test_session_expiration
+# Environment settings tests
+docker compose exec -T web python manage.py test clinic.test_environment_settings
 # Admin performance and access tests
 docker compose exec -T web python manage.py test clinic.test_admin_performance
 # Synthetic data import tests
@@ -294,13 +465,13 @@ docker compose exec -T web python manage.py test clinic --shuffle
 docker compose exec -T web python manage.py check
 ```
 
-The admin performance tests use `CaptureQueriesContext` to verify that query counts do not increase as data volume grows. The import tests use temporary JSON files and an explicit `DEBUG` override, and verify database state after both successful and failed imports.
+The admin performance tests use `CaptureQueriesContext` to verify that query counts do not increase as data volume grows. The authentication tests exercise the real session and CSRF flow with synthetic accounts and `APIClient(enforce_csrf_checks=True)`. The import tests use temporary JSON files and an explicit `DEBUG` override, and verify database state after both successful and failed imports.
 
 ## Security and Privacy
 
 The current development prototype includes the following safeguards:
 
-- **Django Authentication and CSRF protection:** Django Admin requires an authenticated staff account using Django's standard `auth.User`; Django's CSRF middleware is enabled with trusted origins limited to localhost development URLs. No custom role-based permissions layer has been implemented yet.
+- **Django Authentication, session API and CSRF protection:** Django Admin requires an authenticated staff account using Django's standard `auth.User`. The `/api/v1/auth/` endpoints use database-backed sessions with explicit CSRF validation for anonymous and authenticated requests, masked CSRF tokens delivered in JSON, session and CSRF rotation on login, session invalidation on logout, a 30-minute sliding session expiry and hardened cookie attributes. Business roles are modelled as Django Groups with model-level permissions; object-level restrictions are not yet implemented.
 - **Environment-based configuration:** settings and secrets are read from environment variables. `.env` is ignored by Git and excluded from the Docker build context, and `.env.example` contains placeholders only.
 - **Restricted network exposure:** Docker Compose publishes `web` on `127.0.0.1:8000` only, `ALLOWED_HOSTS` is limited to `localhost` and `127.0.0.1`, and the PostgreSQL service publishes no host port.
 - **Synthetic data and validation:** the repository and demo dataset contain fictional data, and no real patient information should be entered. The importer validates input types, dates, timezone-aware datetimes, status values, references and duplicates, the database enforces the constraints above, and validation errors avoid exposing personal information.
@@ -313,13 +484,25 @@ The current development prototype includes the following safeguards:
 ├── backend/
 │   ├── config/                    # asgi.py, settings.py, urls.py, wsgi.py
 │   ├── clinic/
-│   │   ├── management/commands/   # seed_demo.py
+│   │   ├── api/                   # urls.py, views.py, auth_views.py, auth_serializers.py
+│   │   ├── management/commands/   # seed_demo.py, setup_roles.py, setup_demo_users.py
 │   │   ├── migrations/            # 0001_initial.py, 0002_alter_waitlistentry_options.py
 │   │   ├── admin.py
 │   │   ├── apps.py
 │   │   ├── models.py
+│   │   ├── roles.py
 │   │   ├── test_admin_performance.py
+│   │   ├── test_api_setup.py
+│   │   ├── test_auth_api.py
+│   │   ├── test_auth_api_security.py
+│   │   ├── test_cookie_security.py
+│   │   ├── test_environment_settings.py
+│   │   ├── test_roles.py
 │   │   ├── test_seed_demo.py
+│   │   ├── test_session_expiration.py
+│   │   ├── test_setup_demo_users.py
+│   │   ├── test_setup_demo_users_security.py
+│   │   ├── test_setup_roles.py
 │   │   ├── tests.py
 │   │   └── views.py
 │   ├── manage.py
@@ -341,7 +524,7 @@ Python package `__init__.py` files are omitted for brevity. The local `.env` fil
 
 - [x] Milestone 1 — Database and Django Admin (Completed)
 - [ ] Milestone 2 — Authentication and Authorisation (In progress)
-- [ ] Milestone 3 — REST API Development
+- [ ] Milestone 3 — REST API Development (further clinic business endpoints)
 - [ ] Milestone 4 — Appointment Business Logic
 - [ ] Milestone 5 — Waiting List Automation
 - [ ] Milestone 6 — React Frontend
