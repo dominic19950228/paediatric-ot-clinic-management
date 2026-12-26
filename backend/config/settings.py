@@ -53,7 +53,7 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 # ---------------------------------------------------------------------------
-# Session and CSRF cookie hardening (local development values)
+# Session and CSRF cookie settings (development and production)
 # ---------------------------------------------------------------------------
 # HttpOnly keeps the session cookie out of reach of client-side script,
 # reducing the impact of cross-site scripting on session theft. It does not
@@ -63,12 +63,21 @@ SESSION_COOKIE_HTTPONLY = True
 # navigations; it complements, but does not replace, CSRF validation.
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_PATH = "/"
+# Secure cookies are enabled whenever DEBUG is False, so production
+# deployments require HTTPS. Local HTTP development remains supported while
+# DEBUG is True. The Secure attribute only controls whether the browser
+# sends the cookie over HTTPS; it does not configure HTTPS itself and does
+# not perform HTTP-to-HTTPS redirects.
+SESSION_COOKIE_SECURE = not DEBUG
 # The CSRF cookie can also be HttpOnly in this project because frontend
 # clients obtain CSRF tokens from the authentication API JSON responses
 # (/api/v1/auth/csrf/ and the login response) rather than reading the cookie.
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_PATH = "/"
+# Same Secure-cookie policy as the session cookie: required for production
+# HTTPS deployments, relaxed only for local HTTP development.
+CSRF_COOKIE_SECURE = not DEBUG
 
 # ---------------------------------------------------------------------------
 # Session expiration policy
