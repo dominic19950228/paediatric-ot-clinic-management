@@ -2,10 +2,20 @@
 
 from django.urls import path
 
+from .auth_views import (
+    CsrfTokenView,
+    CurrentUserView,
+    LoginView,
+    LogoutView,
+)
 from .views import HealthCheckView
 
 app_name = "clinic_api"
 
 urlpatterns = [
     path("health/", HealthCheckView.as_view(), name="health"),
+    path("auth/csrf/", CsrfTokenView.as_view(), name="auth-csrf"),
+    path("auth/login/", LoginView.as_view(), name="auth-login"),
+    path("auth/me/", CurrentUserView.as_view(), name="auth-me"),
+    path("auth/logout/", LogoutView.as_view(), name="auth-logout"),
 ]
