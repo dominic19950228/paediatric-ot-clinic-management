@@ -1,0 +1,145 @@
+"""
+Django settings for the Paediatric OT Clinic Management System.
+
+Initial development environment: Docker Compose (web + PostgreSQL 16).
+Every deployment-specific value is read from environment variables. No
+credentials are hard-coded here; local development values live in the
+untracked `.env` file that Docker Compose loads automatically.
+"""
+
+import os
+from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _env(name: str) -> str:
+    """Return a required environment variable, or fail naming only the key."""
+    value = os.environ.get(name)
+    if value is None or value.strip() == "":
+        raise ImproperlyConfigured(f"Missing required environment variable: {name}")
+    return value
+
+
+def _env_bool(name: str, default: bool = False) -> bool:
+    """Parse a boolean environment variable such as DJANGO_DEBUG=true."""
+    raw = os.environ.get(name)
+    if raw is None or raw.strip() == "":
+        return default
+    value = raw.strip().lower()
+    if value in {"1", "true", "yes", "on"}:
+        return True
+    if value in {"0", "false", "no", "off"}:
+        return False
+    raise ImproperlyConfigured(
+        f"Environment variable {name} must be a boolean value (true/false)."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Core security settings
+# ---------------------------------------------------------------------------
+SECRET_KEY = _env("DJANGO_SECRET_KEY")
+DEBUG = _env_bool("DJANGO_DEBUG", default=False)
+
+# Local development only: the server is published on 127.0.0.1:8000.
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+]
+
+# ---------------------------------------------------------------------------
+# Applications and middleware
+# ---------------------------------------------------------------------------
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = "config.wsgi.application"
+ASGI_APPLICATION = "config.asgi.application"
+
+# ---------------------------------------------------------------------------
+# Database — PostgreSQL only, no SQLite fallback
+# ---------------------------------------------------------------------------
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": _env("POSTGRES_DB"),
+        "USER": _env("POSTGRES_USER"),
+        "PASSWORD": _env("POSTGRES_PASSWORD"),
+        "HOST": _env("POSTGRES_HOST"),
+        "PORT": _env("POSTGRES_PORT"),
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Authentication — Django's standard auth.User (no custom user model)
+# ---------------------------------------------------------------------------
+AUTH_USER_MODEL = "auth.User"
+
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
+    },
+]
+
+# ---------------------------------------------------------------------------
+# Internationalization — clinic operates on Sydney local time, stored in UTC
+# ---------------------------------------------------------------------------
+LANGUAGE_CODE = "en-au"
+TIME_ZONE = "Australia/Sydney"
+USE_I18N = True
+USE_TZ = True
+
+# ---------------------------------------------------------------------------
+# Static files and primary keys
+# ---------------------------------------------------------------------------
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

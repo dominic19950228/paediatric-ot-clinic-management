@@ -1,0 +1,32 @@
+# Keep local secrets and examples out of the image build context
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+
+# Version control metadata
+.git
+.gitignore
+
+# Python caches and local environments
+**/__pycache__
+**/*.py[cod]
+**/*.egg-info
+.venv
+venv
+env
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# Local runtime output
+**/*.log
+**/staticfiles
+**/media
+**/db.sqlite3
+*.md
+Dockerfile
+docker-compose.yml

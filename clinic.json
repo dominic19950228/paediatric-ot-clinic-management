@@ -1,0 +1,1082 @@
+{
+  "as_of": "2027-05-05T12:00:00+10:00",
+  "timezone": "Australia/Sydney",
+  "site": "S1",
+  "room": "R1",
+  "therapist": "OT1",
+  "clients": [
+    {
+      "id": "C01",
+      "name": "Demo Child 01",
+      "dob": "2017-02-02",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C02",
+      "name": "Demo Child 02",
+      "dob": "2018-03-03",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C03",
+      "name": "Demo Child 03",
+      "dob": "2019-04-04",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C04",
+      "name": "Demo Child 04",
+      "dob": "2020-05-05",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C05",
+      "name": "Demo Child 05",
+      "dob": "2021-06-06",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C06",
+      "name": "Demo Child 06",
+      "dob": "2022-07-07",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C07",
+      "name": "Demo Child 07",
+      "dob": "2016-08-08",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C08",
+      "name": "Demo Child 08",
+      "dob": "2017-09-09",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C09",
+      "name": "Demo Child 09",
+      "dob": "2018-10-10",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C10",
+      "name": "Demo Child 10",
+      "dob": "2019-11-11",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C11",
+      "name": "Demo Child 11",
+      "dob": "2020-12-12",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C12",
+      "name": "Demo Child 12",
+      "dob": "2021-01-13",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C13",
+      "name": "Demo Child 13",
+      "dob": "2022-02-14",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C14",
+      "name": "Demo Child 14",
+      "dob": "2016-03-15",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C15",
+      "name": "Demo Child 15",
+      "dob": "2017-04-16",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C16",
+      "name": "Demo Child 16",
+      "dob": "2018-05-17",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C17",
+      "name": "Demo Child 17",
+      "dob": "2019-06-18",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C18",
+      "name": "Demo Child 18",
+      "dob": "2020-07-19",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C19",
+      "name": "Demo Child 19",
+      "dob": "2021-08-20",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C20",
+      "name": "Demo Child 20",
+      "dob": "2022-09-21",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C21",
+      "name": "Demo Child 21",
+      "dob": "2016-10-22",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C22",
+      "name": "Demo Child 22",
+      "dob": "2017-11-23",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C23",
+      "name": "Demo Child 23",
+      "dob": "2018-12-24",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C24",
+      "name": "Demo Child 24",
+      "dob": "2019-01-25",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C25",
+      "name": "Demo Child 25",
+      "dob": "2020-02-26",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C26",
+      "name": "Demo Child 26",
+      "dob": "2021-03-27",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C27",
+      "name": "Demo Child 27",
+      "dob": "2022-04-01",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C28",
+      "name": "Demo Child 28",
+      "dob": "2016-05-02",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C29",
+      "name": "Demo Child 29",
+      "dob": "2017-06-03",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C30",
+      "name": "Demo Child 30",
+      "dob": "2018-07-04",
+      "status": "active",
+      "therapist": "OT1"
+    },
+    {
+      "id": "C31",
+      "name": "Demo Child 31",
+      "dob": "2019-08-05",
+      "status": "waiting",
+      "therapist": null
+    },
+    {
+      "id": "C32",
+      "name": "Demo Child 32",
+      "dob": "2020-09-06",
+      "status": "waiting",
+      "therapist": null
+    },
+    {
+      "id": "C33",
+      "name": "Demo Child 33",
+      "dob": "2021-10-07",
+      "status": "waiting",
+      "therapist": null
+    },
+    {
+      "id": "C34",
+      "name": "Demo Child 34",
+      "dob": "2022-11-08",
+      "status": "waiting",
+      "therapist": null
+    },
+    {
+      "id": "C35",
+      "name": "Demo Child 35",
+      "dob": "2016-12-09",
+      "status": "waiting",
+      "therapist": null
+    },
+    {
+      "id": "C36",
+      "name": "Demo Child 36",
+      "dob": "2017-01-10",
+      "status": "waiting",
+      "therapist": null
+    },
+    {
+      "id": "C37",
+      "name": "Demo Child 37",
+      "dob": "2018-02-11",
+      "status": "waiting",
+      "therapist": null
+    },
+    {
+      "id": "C38",
+      "name": "Demo Child 38",
+      "dob": "2019-03-12",
+      "status": "waiting",
+      "therapist": null
+    },
+    {
+      "id": "C39",
+      "name": "Demo Child 39",
+      "dob": "2020-04-13",
+      "status": "waiting",
+      "therapist": null
+    },
+    {
+      "id": "C40",
+      "name": "Demo Child 40",
+      "dob": "2021-05-14",
+      "status": "waiting",
+      "therapist": null
+    }
+  ],
+  "guardians": [
+    {
+      "id": "G01",
+      "name": "Demo Guardian 01",
+      "email": "g1@example.invalid"
+    },
+    {
+      "id": "G03",
+      "name": "Demo Guardian 03",
+      "email": "g3@example.invalid"
+    },
+    {
+      "id": "G04",
+      "name": "Demo Guardian 04",
+      "email": "g4@example.invalid"
+    },
+    {
+      "id": "G05",
+      "name": "Demo Guardian 05",
+      "email": "g5@example.invalid"
+    },
+    {
+      "id": "G06",
+      "name": "Demo Guardian 06",
+      "email": "g6@example.invalid"
+    },
+    {
+      "id": "G07",
+      "name": "Demo Guardian 07",
+      "email": "g7@example.invalid"
+    },
+    {
+      "id": "G08",
+      "name": "Demo Guardian 08",
+      "email": "g8@example.invalid"
+    },
+    {
+      "id": "G09",
+      "name": "Demo Guardian 09",
+      "email": "g9@example.invalid"
+    },
+    {
+      "id": "G10",
+      "name": "Demo Guardian 10",
+      "email": "g10@example.invalid"
+    },
+    {
+      "id": "G11",
+      "name": "Demo Guardian 11",
+      "email": "g11@example.invalid"
+    },
+    {
+      "id": "G12",
+      "name": "Demo Guardian 12",
+      "email": "g12@example.invalid"
+    },
+    {
+      "id": "G13",
+      "name": "Demo Guardian 13",
+      "email": "g13@example.invalid"
+    },
+    {
+      "id": "G14",
+      "name": "Demo Guardian 14",
+      "email": "g14@example.invalid"
+    },
+    {
+      "id": "G15",
+      "name": "Demo Guardian 15",
+      "email": "g15@example.invalid"
+    },
+    {
+      "id": "G16",
+      "name": "Demo Guardian 16",
+      "email": "g16@example.invalid"
+    },
+    {
+      "id": "G17",
+      "name": "Demo Guardian 17",
+      "email": "g17@example.invalid"
+    },
+    {
+      "id": "G18",
+      "name": "Demo Guardian 18",
+      "email": "g18@example.invalid"
+    },
+    {
+      "id": "G19",
+      "name": "Demo Guardian 19",
+      "email": "g19@example.invalid"
+    },
+    {
+      "id": "G20",
+      "name": "Demo Guardian 20",
+      "email": "g20@example.invalid"
+    },
+    {
+      "id": "G21",
+      "name": "Demo Guardian 21",
+      "email": "g21@example.invalid"
+    },
+    {
+      "id": "G22",
+      "name": "Demo Guardian 22",
+      "email": "g22@example.invalid"
+    },
+    {
+      "id": "G23",
+      "name": "Demo Guardian 23",
+      "email": "g23@example.invalid"
+    },
+    {
+      "id": "G24",
+      "name": "Demo Guardian 24",
+      "email": "g24@example.invalid"
+    },
+    {
+      "id": "G25",
+      "name": "Demo Guardian 25",
+      "email": "g25@example.invalid"
+    },
+    {
+      "id": "G26",
+      "name": "Demo Guardian 26",
+      "email": "g26@example.invalid"
+    },
+    {
+      "id": "G27",
+      "name": "Demo Guardian 27",
+      "email": "g27@example.invalid"
+    },
+    {
+      "id": "G28",
+      "name": "Demo Guardian 28",
+      "email": "g28@example.invalid"
+    },
+    {
+      "id": "G29",
+      "name": "Demo Guardian 29",
+      "email": "g29@example.invalid"
+    },
+    {
+      "id": "G30",
+      "name": "Demo Guardian 30",
+      "email": "g30@example.invalid"
+    },
+    {
+      "id": "G31",
+      "name": "Demo Guardian 31",
+      "email": "g31@example.invalid"
+    },
+    {
+      "id": "G32",
+      "name": "Demo Guardian 32",
+      "email": "g32@example.invalid"
+    },
+    {
+      "id": "G33",
+      "name": "Demo Guardian 33",
+      "email": "g33@example.invalid"
+    },
+    {
+      "id": "G34",
+      "name": "Demo Guardian 34",
+      "email": "g34@example.invalid"
+    },
+    {
+      "id": "G35",
+      "name": "Demo Guardian 35",
+      "email": "g35@example.invalid"
+    },
+    {
+      "id": "G36",
+      "name": "Demo Guardian 36",
+      "email": "g36@example.invalid"
+    },
+    {
+      "id": "G37",
+      "name": "Demo Guardian 37",
+      "email": "g37@example.invalid"
+    },
+    {
+      "id": "G38",
+      "name": "Demo Guardian 38",
+      "email": "g38@example.invalid"
+    },
+    {
+      "id": "G39",
+      "name": "Demo Guardian 39",
+      "email": "g39@example.invalid"
+    },
+    {
+      "id": "G40",
+      "name": "Demo Guardian 40",
+      "email": "g40@example.invalid"
+    },
+    {
+      "id": "G41",
+      "name": "Demo Guardian 41",
+      "email": "g41@example.invalid"
+    }
+  ],
+  "client_guardians": [
+    {
+      "client": "C01",
+      "guardian": "G01",
+      "primary": true
+    },
+    {
+      "client": "C02",
+      "guardian": "G01",
+      "primary": true
+    },
+    {
+      "client": "C03",
+      "guardian": "G03",
+      "primary": true
+    },
+    {
+      "client": "C04",
+      "guardian": "G04",
+      "primary": true
+    },
+    {
+      "client": "C05",
+      "guardian": "G05",
+      "primary": true
+    },
+    {
+      "client": "C06",
+      "guardian": "G06",
+      "primary": true
+    },
+    {
+      "client": "C07",
+      "guardian": "G07",
+      "primary": true
+    },
+    {
+      "client": "C08",
+      "guardian": "G08",
+      "primary": true
+    },
+    {
+      "client": "C09",
+      "guardian": "G09",
+      "primary": true
+    },
+    {
+      "client": "C10",
+      "guardian": "G10",
+      "primary": true
+    },
+    {
+      "client": "C11",
+      "guardian": "G11",
+      "primary": true
+    },
+    {
+      "client": "C12",
+      "guardian": "G12",
+      "primary": true
+    },
+    {
+      "client": "C13",
+      "guardian": "G13",
+      "primary": true
+    },
+    {
+      "client": "C14",
+      "guardian": "G14",
+      "primary": true
+    },
+    {
+      "client": "C15",
+      "guardian": "G15",
+      "primary": true
+    },
+    {
+      "client": "C16",
+      "guardian": "G16",
+      "primary": true
+    },
+    {
+      "client": "C17",
+      "guardian": "G17",
+      "primary": true
+    },
+    {
+      "client": "C18",
+      "guardian": "G18",
+      "primary": true
+    },
+    {
+      "client": "C19",
+      "guardian": "G19",
+      "primary": true
+    },
+    {
+      "client": "C20",
+      "guardian": "G20",
+      "primary": true
+    },
+    {
+      "client": "C21",
+      "guardian": "G21",
+      "primary": true
+    },
+    {
+      "client": "C22",
+      "guardian": "G22",
+      "primary": true
+    },
+    {
+      "client": "C23",
+      "guardian": "G23",
+      "primary": true
+    },
+    {
+      "client": "C24",
+      "guardian": "G24",
+      "primary": true
+    },
+    {
+      "client": "C25",
+      "guardian": "G25",
+      "primary": true
+    },
+    {
+      "client": "C26",
+      "guardian": "G26",
+      "primary": true
+    },
+    {
+      "client": "C27",
+      "guardian": "G27",
+      "primary": true
+    },
+    {
+      "client": "C28",
+      "guardian": "G28",
+      "primary": true
+    },
+    {
+      "client": "C29",
+      "guardian": "G29",
+      "primary": true
+    },
+    {
+      "client": "C30",
+      "guardian": "G30",
+      "primary": true
+    },
+    {
+      "client": "C31",
+      "guardian": "G31",
+      "primary": true
+    },
+    {
+      "client": "C32",
+      "guardian": "G32",
+      "primary": true
+    },
+    {
+      "client": "C33",
+      "guardian": "G33",
+      "primary": true
+    },
+    {
+      "client": "C34",
+      "guardian": "G34",
+      "primary": true
+    },
+    {
+      "client": "C35",
+      "guardian": "G35",
+      "primary": true
+    },
+    {
+      "client": "C36",
+      "guardian": "G36",
+      "primary": true
+    },
+    {
+      "client": "C37",
+      "guardian": "G37",
+      "primary": true
+    },
+    {
+      "client": "C38",
+      "guardian": "G38",
+      "primary": true
+    },
+    {
+      "client": "C39",
+      "guardian": "G39",
+      "primary": true
+    },
+    {
+      "client": "C40",
+      "guardian": "G40",
+      "primary": true
+    },
+    {
+      "client": "C01",
+      "guardian": "G41",
+      "primary": false
+    }
+  ],
+  "appointments": [
+    {
+      "id": "A01",
+      "client": "C01",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-03T09:00:00+10:00",
+      "end": "2027-05-03T10:00:00+10:00",
+      "status": "Completed"
+    },
+    {
+      "id": "A02",
+      "client": "C02",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-03T10:00:00+10:00",
+      "end": "2027-05-03T11:00:00+10:00",
+      "status": "Completed"
+    },
+    {
+      "id": "A03",
+      "client": "C03",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-03T11:00:00+10:00",
+      "end": "2027-05-03T12:00:00+10:00",
+      "status": "Completed"
+    },
+    {
+      "id": "A04",
+      "client": "C04",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-03T13:00:00+10:00",
+      "end": "2027-05-03T14:00:00+10:00",
+      "status": "Cancelled"
+    },
+    {
+      "id": "A05",
+      "client": "C05",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-03T15:00:00+10:00",
+      "end": "2027-05-03T16:00:00+10:00",
+      "status": "Completed"
+    },
+    {
+      "id": "A06",
+      "client": "C06",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-03T16:00:00+10:00",
+      "end": "2027-05-03T17:00:00+10:00",
+      "status": "Completed"
+    },
+    {
+      "id": "A07",
+      "client": "C07",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-04T09:00:00+10:00",
+      "end": "2027-05-04T10:00:00+10:00",
+      "status": "Completed"
+    },
+    {
+      "id": "A08",
+      "client": "C08",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-04T10:00:00+10:00",
+      "end": "2027-05-04T11:00:00+10:00",
+      "status": "Completed"
+    },
+    {
+      "id": "A09",
+      "client": "C09",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-04T11:00:00+10:00",
+      "end": "2027-05-04T12:00:00+10:00",
+      "status": "NoShow"
+    },
+    {
+      "id": "A10",
+      "client": "C10",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-04T13:00:00+10:00",
+      "end": "2027-05-04T14:00:00+10:00",
+      "status": "Completed"
+    },
+    {
+      "id": "A11",
+      "client": "C11",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-04T15:00:00+10:00",
+      "end": "2027-05-04T16:00:00+10:00",
+      "status": "Completed"
+    },
+    {
+      "id": "A12",
+      "client": "C12",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-04T16:00:00+10:00",
+      "end": "2027-05-04T17:00:00+10:00",
+      "status": "Completed"
+    },
+    {
+      "id": "A13",
+      "client": "C13",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-05T09:00:00+10:00",
+      "end": "2027-05-05T10:00:00+10:00",
+      "status": "Completed"
+    },
+    {
+      "id": "A14",
+      "client": "C14",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-05T10:00:00+10:00",
+      "end": "2027-05-05T11:00:00+10:00",
+      "status": "Completed"
+    },
+    {
+      "id": "A15",
+      "client": "C15",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-05T11:00:00+10:00",
+      "end": "2027-05-05T12:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A16",
+      "client": "C16",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-05T13:00:00+10:00",
+      "end": "2027-05-05T14:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A17",
+      "client": "C17",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-05T15:00:00+10:00",
+      "end": "2027-05-05T16:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A18",
+      "client": "C18",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-05T16:00:00+10:00",
+      "end": "2027-05-05T17:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A19",
+      "client": "C19",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-06T09:00:00+10:00",
+      "end": "2027-05-06T10:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A20",
+      "client": "C20",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-06T10:00:00+10:00",
+      "end": "2027-05-06T11:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A21",
+      "client": "C21",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-06T11:00:00+10:00",
+      "end": "2027-05-06T12:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A22",
+      "client": "C22",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-06T13:00:00+10:00",
+      "end": "2027-05-06T14:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A23",
+      "client": "C23",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-06T15:00:00+10:00",
+      "end": "2027-05-06T16:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A24",
+      "client": "C24",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-06T16:00:00+10:00",
+      "end": "2027-05-06T17:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A25",
+      "client": "C25",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-07T09:00:00+10:00",
+      "end": "2027-05-07T10:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A26",
+      "client": "C26",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-07T10:00:00+10:00",
+      "end": "2027-05-07T11:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A27",
+      "client": "C27",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-07T11:00:00+10:00",
+      "end": "2027-05-07T12:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A28",
+      "client": "C28",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-07T13:00:00+10:00",
+      "end": "2027-05-07T14:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A29",
+      "client": "C29",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-07T15:00:00+10:00",
+      "end": "2027-05-07T16:00:00+10:00",
+      "status": "Confirmed"
+    },
+    {
+      "id": "A30",
+      "client": "C30",
+      "therapist": "OT1",
+      "room": "R1",
+      "start": "2027-05-07T16:00:00+10:00",
+      "end": "2027-05-07T17:00:00+10:00",
+      "status": "Confirmed"
+    }
+  ],
+  "waitlist": [
+    {
+      "id": "W31",
+      "client": "C31",
+      "iso_weekday": 3,
+      "from_hour": 15,
+      "to_hour": 17,
+      "minutes": 60,
+      "site": "S1",
+      "status": "Waiting",
+      "enquired": "2027-04-14"
+    },
+    {
+      "id": "W32",
+      "client": "C32",
+      "iso_weekday": 3,
+      "from_hour": 16,
+      "to_hour": 17,
+      "minutes": 60,
+      "site": "S1",
+      "status": "Waiting",
+      "enquired": "2027-04-15"
+    },
+    {
+      "id": "W33",
+      "client": "C33",
+      "iso_weekday": 3,
+      "from_hour": 16,
+      "to_hour": 17,
+      "minutes": 60,
+      "site": "S1",
+      "status": "Paused",
+      "enquired": "2027-04-16"
+    },
+    {
+      "id": "W34",
+      "client": "C34",
+      "iso_weekday": 3,
+      "from_hour": 15,
+      "to_hour": 16,
+      "minutes": 60,
+      "site": "S1",
+      "status": "Waiting",
+      "enquired": "2027-04-17"
+    },
+    {
+      "id": "W35",
+      "client": "C35",
+      "iso_weekday": 4,
+      "from_hour": 16,
+      "to_hour": 17,
+      "minutes": 60,
+      "site": "S1",
+      "status": "Waiting",
+      "enquired": "2027-04-18"
+    },
+    {
+      "id": "W36",
+      "client": "C36",
+      "iso_weekday": 3,
+      "from_hour": 9,
+      "to_hour": 12,
+      "minutes": 60,
+      "site": "S1",
+      "status": "Waiting",
+      "enquired": "2027-04-19"
+    },
+    {
+      "id": "W37",
+      "client": "C37",
+      "iso_weekday": 1,
+      "from_hour": 9,
+      "to_hour": 17,
+      "minutes": 60,
+      "site": "S1",
+      "status": "Waiting",
+      "enquired": "2027-04-20"
+    },
+    {
+      "id": "W38",
+      "client": "C38",
+      "iso_weekday": 2,
+      "from_hour": 13,
+      "to_hour": 17,
+      "minutes": 60,
+      "site": "S1",
+      "status": "Waiting",
+      "enquired": "2027-04-21"
+    },
+    {
+      "id": "W39",
+      "client": "C39",
+      "iso_weekday": 5,
+      "from_hour": 9,
+      "to_hour": 12,
+      "minutes": 60,
+      "site": "S1",
+      "status": "Waiting",
+      "enquired": "2027-04-22"
+    },
+    {
+      "id": "W40",
+      "client": "C40",
+      "iso_weekday": 3,
+      "from_hour": 14,
+      "to_hour": 17,
+      "minutes": 60,
+      "site": "S1",
+      "status": "Waiting",
+      "enquired": "2027-04-23"
+    }
+  ]
+}
