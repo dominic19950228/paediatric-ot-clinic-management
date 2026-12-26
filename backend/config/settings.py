@@ -71,6 +71,20 @@ CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_PATH = "/"
 
 # ---------------------------------------------------------------------------
+# Session expiration policy
+# ---------------------------------------------------------------------------
+# Server-side sessions expire 30 minutes after their last activity. Saving
+# the session on eligible requests refreshes that expiry, so it slides
+# forward with use; activity is measured in HTTP requests, and background
+# requests such as polling or prefetching may also refresh it.
+SESSION_COOKIE_AGE = 30 * 60
+SESSION_SAVE_EVERY_REQUEST = True
+# Ask the browser for a session cookie instead of a persistent one. Browser
+# session restoration features may still preserve cookies, so this is a
+# request to the browser, not a guarantee of server-side invalidation.
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+
+# ---------------------------------------------------------------------------
 # Applications and middleware
 # ---------------------------------------------------------------------------
 INSTALLED_APPS = [
