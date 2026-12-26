@@ -4,10 +4,12 @@ from django.contrib.auth.models import Group
 from django.db.models import QuerySet
 
 from .access import resolve_business_role, resolve_therapist
-from .models import Client
+from .models import Client, ClientGuardian, Guardian
 from .roles import Role, get_role_permissions
 
 _VIEW_CLIENT_PERMISSION = "clinic.view_client"
+_VIEW_GUARDIAN_PERMISSION = "clinic.view_guardian"
+_VIEW_CLIENTGUARDIAN_PERMISSION = "clinic.view_clientguardian"
 
 
 def _has_role_permission(user, role: Role, permission: str) -> bool:
@@ -71,3 +73,53 @@ def visible_clients_for(user) -> QuerySet[Client]:
         )
 
     return Client.objects.none()
+
+
+def visible_guardians_for(user) -> QuerySet[Guardian]:
+    """Return the Guardian records visible to the supplied user.
+
+    Owner and Receptionist roles may view all guardians. OT users may view
+    only guardians linked through ``ClientGuardian`` to at least one Client
+    already visible to them via ``visible_clients_for``; this requires the
+    recognised OT Group to hold both ``clinic.view_guardian`` and
+    ``clinic.view_clientguardian``. Guardians appear at most once because
+    the permitted IDs are selected through an ``IN`` subquery. Every other
+    case returns an empty QuerySet (default deny).
+    """
+    if (
+        user is None
+        or user.pk is None
+        or getattr(getattr(user, "_state", None), "adding", True)
+    ):
+        return Guardian.objects.none()
+
+    role = resolve_business_role(user)
+    if role is None:
+        return Guardian.objects.none()
+
+    if _VIEW_GUARDIAN_PERMISSION not in get_role_permissions(role):
+        return Guardian.objects.none()
+    if not _has_role_permission(user, role, _VIEW_GUARDIAN_PERMISSION):
+        return Guardian.objects.none()
+
+    if role in (Role.OWNER, Role.RECEPTIONIST):
+        return Guardian.objects.all()
+
+    if role is Role.OT:
+        if (
+            _VIEW_CLIENTGUARDIAN_PERMISSION
+            not in get_role_permissions(role)
+        ):
+            return Guardian.objects.none()
+        if not _has_role_permission(
+            user, role, _VIEW_CLIENTGUARDIAN_PERMISSION
+        ):
+            return Guardian.objects.none()
+
+        visible_clients = visible_clients_for(user)
+        guardian_ids = ClientGuardian.objects.filter(
+            client_id__in=visible_clients.values("pk")
+        ).values("guardian_id")
+        return Guardian.objects.filter(pk__in=guardian_ids)
+
+    return Guardian.objects.none()
