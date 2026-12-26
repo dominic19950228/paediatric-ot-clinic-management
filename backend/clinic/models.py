@@ -244,6 +244,7 @@ class WaitlistEntry(models.Model):
 
     class Meta:
         ordering = ["enquired", "code"]
+        verbose_name_plural = "waitlist entries"
         constraints = [
             models.CheckConstraint(
                 condition=Q(iso_weekday__gte=1, iso_weekday__lte=7),
