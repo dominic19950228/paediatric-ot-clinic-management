@@ -1,5 +1,6 @@
-"""Business-role resolution for clinic authorisation decisions."""
+"""Business-role and therapist-identity resolution for authorisation."""
 
+from .models import Therapist
 from .roles import Role
 
 
@@ -34,3 +35,27 @@ def resolve_business_role(user) -> Role | None:
     if len(matched) != 1:
         return None
     return Role(next(iter(matched)))
+
+
+def resolve_therapist(user) -> Therapist | None:
+    """Resolve the Therapist profile linked to an eligible OT user.
+
+    Returns None for missing or unsaved users and for any user whose
+    resolved business role is not exactly ``Role.OT``. For an eligible OT
+    user, the Therapist record is looked up fresh by ``user_id`` on every
+    call, so relationship changes are reflected without refreshing the
+    User instance and the cached ``therapist_profile`` relation is never
+    relied upon.
+
+    This helper resolves therapist identity only; it does not by itself
+    grant permission to access clinic records.
+    """
+    if (
+        user is None
+        or user.pk is None
+        or getattr(getattr(user, "_state", None), "adding", True)
+    ):
+        return None
+    if resolve_business_role(user) is not Role.OT:
+        return None
+    return Therapist.objects.filter(user_id=user.pk).first()
