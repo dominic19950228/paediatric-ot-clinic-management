@@ -4,13 +4,20 @@ from django.contrib.auth.models import Group
 from django.db.models import QuerySet
 
 from .access import resolve_business_role, resolve_therapist
-from .models import Appointment, Client, ClientGuardian, Guardian
+from .models import (
+    Appointment,
+    Client,
+    ClientGuardian,
+    Guardian,
+    WaitlistEntry,
+)
 from .roles import Role, get_role_permissions
 
 _VIEW_CLIENT_PERMISSION = "clinic.view_client"
 _VIEW_GUARDIAN_PERMISSION = "clinic.view_guardian"
 _VIEW_CLIENTGUARDIAN_PERMISSION = "clinic.view_clientguardian"
 _VIEW_APPOINTMENT_PERMISSION = "clinic.view_appointment"
+_VIEW_WAITLISTENTRY_PERMISSION = "clinic.view_waitlistentry"
 
 
 def _has_role_permission(user, role: Role, permission: str) -> bool:
@@ -203,3 +210,38 @@ def visible_appointments_for(user) -> QuerySet[Appointment]:
     if role is Role.OT:
         appointments = appointments.filter(therapist__user_id=user.pk)
     return appointments
+
+
+def visible_waitlist_entries_for(user) -> QuerySet[WaitlistEntry]:
+    """Return the WaitlistEntry records visible to the supplied user.
+
+    Only Owner and Receptionist roles are eligible; OT users are rejected
+    immediately after role resolution and always receive an empty
+    QuerySet, regardless of any waitlist permissions they may hold.
+    Eligible roles must have ``clinic.view_waitlistentry`` on their
+    recognised Group, and entries are restricted to Clients authorised
+    by ``visible_clients_for``. All WaitlistEntry statuses are included
+    when authorised; no status, date or preference filtering is applied.
+    Every other case returns an empty QuerySet (default deny).
+    """
+    if (
+        user is None
+        or user.pk is None
+        or getattr(getattr(user, "_state", None), "adding", True)
+    ):
+        return WaitlistEntry.objects.none()
+
+    role = resolve_business_role(user)
+    if role is None or role not in (Role.OWNER, Role.RECEPTIONIST):
+        return WaitlistEntry.objects.none()
+
+    if _VIEW_WAITLISTENTRY_PERMISSION not in get_role_permissions(role):
+        return WaitlistEntry.objects.none()
+    if not _has_role_permission(
+        user, role, _VIEW_WAITLISTENTRY_PERMISSION
+    ):
+        return WaitlistEntry.objects.none()
+
+    return WaitlistEntry.objects.filter(
+        client_id__in=visible_clients_for(user).values("pk")
+    )
