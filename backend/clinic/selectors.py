@@ -4,12 +4,13 @@ from django.contrib.auth.models import Group
 from django.db.models import QuerySet
 
 from .access import resolve_business_role, resolve_therapist
-from .models import Client, ClientGuardian, Guardian
+from .models import Appointment, Client, ClientGuardian, Guardian
 from .roles import Role, get_role_permissions
 
 _VIEW_CLIENT_PERMISSION = "clinic.view_client"
 _VIEW_GUARDIAN_PERMISSION = "clinic.view_guardian"
 _VIEW_CLIENTGUARDIAN_PERMISSION = "clinic.view_clientguardian"
+_VIEW_APPOINTMENT_PERMISSION = "clinic.view_appointment"
 
 
 def _has_role_permission(user, role: Role, permission: str) -> bool:
@@ -165,3 +166,40 @@ def visible_client_guardians_for(user) -> QuerySet[ClientGuardian]:
     return ClientGuardian.objects.filter(
         client_id__in=visible_clients.values("pk")
     )
+
+
+def visible_appointments_for(user) -> QuerySet[Appointment]:
+    """Return the Appointment records visible to the supplied user.
+
+    Appointments are restricted to Clients authorised by
+    ``visible_clients_for``, which gives Owner and Receptionist full
+    Client scope. OT users must additionally satisfy both conditions:
+    the Client must be visible to them and the Appointment's own
+    ``therapist__user`` must be the supplied user, so appointments for
+    another Therapist on a shared Client remain hidden. No status or
+    date filtering is applied; every Appointment status is visible to
+    otherwise authorised users. Every other case returns an empty
+    QuerySet (default deny).
+    """
+    if (
+        user is None
+        or user.pk is None
+        or getattr(getattr(user, "_state", None), "adding", True)
+    ):
+        return Appointment.objects.none()
+
+    role = resolve_business_role(user)
+    if role is None:
+        return Appointment.objects.none()
+
+    if _VIEW_APPOINTMENT_PERMISSION not in get_role_permissions(role):
+        return Appointment.objects.none()
+    if not _has_role_permission(user, role, _VIEW_APPOINTMENT_PERMISSION):
+        return Appointment.objects.none()
+
+    appointments = Appointment.objects.filter(
+        client_id__in=visible_clients_for(user).values("pk")
+    )
+    if role is Role.OT:
+        appointments = appointments.filter(therapist__user_id=user.pk)
+    return appointments
