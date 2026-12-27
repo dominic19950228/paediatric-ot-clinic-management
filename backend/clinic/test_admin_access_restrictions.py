@@ -2,8 +2,7 @@
 
 These tests specify that Django Admin must only be available to active
 staff superusers. Business role membership alone must never grant Admin
-access. Some tests intentionally fail against the current Admin
-configuration until the access restriction is implemented.
+access. Tests cover form login, existing sessions and appointment edits.
 """
 
 from urllib.parse import parse_qs, urlparse

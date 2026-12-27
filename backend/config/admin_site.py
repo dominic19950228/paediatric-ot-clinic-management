@@ -29,9 +29,8 @@ class SuperuserAdminAuthenticationForm(AdminAuthenticationForm):
 class SuperuserOnlyAdminSite(AdminSite):
     """Admin site reserved for active staff superusers.
 
-    Django Admin is an internal system-administration interface; the
-    clinic business roles (Owner, Receptionist, OT) are managed through
-    the REST API and must not grant Admin access on their own.
+    Business group membership determines clinic workspace eligibility.
+    Admin access requires a separate system administrator account policy.
     """
 
     login_form = SuperuserAdminAuthenticationForm

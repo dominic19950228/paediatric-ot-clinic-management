@@ -1,10 +1,8 @@
 """Centralised clinic business roles and model-level permissions.
 
-Role definitions map to Django's built-in Group and Permission architecture,
-but this module does not create database groups or users. Permissions are
-model-level only; they do not enforce object-level access. Object-level
-restrictions for OT access to individual client and appointment records will
-be implemented in a later task.
+The setup_roles command synchronises these model grants with Django Groups.
+clinic.access resolves business identities and clinic.selectors limits the
+records each user can read.
 """
 
 from enum import StrEnum
