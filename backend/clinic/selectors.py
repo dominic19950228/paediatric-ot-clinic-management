@@ -9,6 +9,9 @@ from .models import (
     Client,
     ClientGuardian,
     Guardian,
+    Room,
+    Site,
+    Therapist,
     WaitlistEntry,
 )
 from .roles import Role, get_role_permissions
@@ -18,6 +21,17 @@ _VIEW_GUARDIAN_PERMISSION = "clinic.view_guardian"
 _VIEW_CLIENTGUARDIAN_PERMISSION = "clinic.view_clientguardian"
 _VIEW_APPOINTMENT_PERMISSION = "clinic.view_appointment"
 _VIEW_WAITLISTENTRY_PERMISSION = "clinic.view_waitlistentry"
+_VIEW_SITE_PERMISSION = "clinic.view_site"
+_VIEW_ROOM_PERMISSION = "clinic.view_room"
+_VIEW_THERAPIST_PERMISSION = "clinic.view_therapist"
+
+_REFERENCE_DATA_PERMISSIONS = frozenset(
+    {
+        _VIEW_SITE_PERMISSION,
+        _VIEW_ROOM_PERMISSION,
+        _VIEW_THERAPIST_PERMISSION,
+    }
+)
 
 
 def _has_role_permission(user, role: Role, permission: str) -> bool:
@@ -245,3 +259,77 @@ def visible_waitlist_entries_for(user) -> QuerySet[WaitlistEntry]:
     return WaitlistEntry.objects.filter(
         client_id__in=visible_clients_for(user).values("pk")
     )
+
+
+def _can_view_reference_data(user, permission: str) -> bool:
+    """Check shared eligibility for Site, Room and Therapist selectors.
+
+    Only the three recognised business roles are eligible, and OT users
+    must additionally resolve to a linked Therapist profile. The requested
+    permission must be defined for the role and held by its recognised
+    Group in the database.
+    """
+    if permission not in _REFERENCE_DATA_PERMISSIONS:
+        return False
+
+    if (
+        user is None
+        or user.pk is None
+        or getattr(getattr(user, "_state", None), "adding", True)
+    ):
+        return False
+
+    role = resolve_business_role(user)
+    if role is None or role not in (
+        Role.OWNER,
+        Role.RECEPTIONIST,
+        Role.OT,
+    ):
+        return False
+
+    if permission not in get_role_permissions(role):
+        return False
+    if not _has_role_permission(user, role, permission):
+        return False
+
+    if role is Role.OT and resolve_therapist(user) is None:
+        return False
+
+    return True
+
+
+def visible_sites_for(user) -> QuerySet[Site]:
+    """Return all Site records when the user may view reference data.
+
+    Requires ``clinic.view_site`` on the recognised business Group; OT
+    users must also have a linked Therapist profile. Otherwise returns an
+    empty QuerySet (default deny).
+    """
+    if not _can_view_reference_data(user, _VIEW_SITE_PERMISSION):
+        return Site.objects.none()
+    return Site.objects.all()
+
+
+def visible_rooms_for(user) -> QuerySet[Room]:
+    """Return all Room records when the user may view reference data.
+
+    Requires ``clinic.view_room`` on the recognised business Group; OT
+    users must also have a linked Therapist profile. Otherwise returns an
+    empty QuerySet (default deny).
+    """
+    if not _can_view_reference_data(user, _VIEW_ROOM_PERMISSION):
+        return Room.objects.none()
+    return Room.objects.all()
+
+
+def visible_therapists_for(user) -> QuerySet[Therapist]:
+    """Return all Therapist records when the user may view reference data.
+
+    Requires ``clinic.view_therapist`` on the recognised business Group;
+    OT users must also have a linked Therapist profile. All Therapist
+    records are visible to authorised users, including unlinked profiles.
+    Otherwise returns an empty QuerySet (default deny).
+    """
+    if not _can_view_reference_data(user, _VIEW_THERAPIST_PERMISSION):
+        return Therapist.objects.none()
+    return Therapist.objects.all()
