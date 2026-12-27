@@ -2,7 +2,7 @@
 
 A Django and PostgreSQL prototype for a paediatric occupational therapy practice in Sydney. It models appointments, family contacts and waiting lists, with separate access rules for owners, receptionists and occupational therapists (OTs).
 
-**Milestone 2 · Final review pending** · [Local setup](#run-locally) · [Authentication API](docs/authentication.md) · [Access matrix](#who-can-see-what) · [Data model and ERD](docs/data-model.md) · [Development guide](docs/development.md)
+**Milestone 2 · Complete (v0.2.0)** · [Local setup](#run-locally) · [Authentication API](docs/authentication.md) · [Access matrix](#who-can-see-what) · [Data model and ERD](docs/data-model.md) · [Development guide](docs/development.md)
 
 > **Synthetic data only.** This is a local development project. Use fictional accounts and records throughout.
 
@@ -118,7 +118,7 @@ docker compose exec -T web python manage.py test --shuffle=27432
 | Milestone | Status and acceptance target |
 | --- | --- |
 | M1 · Data and Admin | Complete. Eight models, integrity checks, admin search and repeatable import |
-| M2 · Authentication and authorisation | Awaiting final review. Session API, role resolution, restricted Admin and scoped reads |
+| M2 · Authentication and authorisation | Complete. Session API, role resolution, restricted Admin and scoped reads |
 | M3 · Clinic REST API | Next backend slice. Daily appointments and authorised family contacts |
 | M4 · Scheduling | Validate writes, prevent overlaps, retain cancellations and audit changes |
 | M5 · Waiting list | Demonstrate A18 replacement and handle concurrent bookings |
