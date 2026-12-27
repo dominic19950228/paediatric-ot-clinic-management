@@ -97,7 +97,7 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 # Applications and middleware
 # ---------------------------------------------------------------------------
 INSTALLED_APPS = [
-    "django.contrib.admin",
+    "config.apps.SuperuserOnlyAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
