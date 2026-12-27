@@ -16,7 +16,15 @@ from .roles import Role
 
 FAST_PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
-PROFILE_FIELDS = {"id", "username", "first_name", "last_name", "roles", "therapist_code"}
+PROFILE_FIELDS = {
+    "id",
+    "username",
+    "first_name",
+    "last_name",
+    "roles",
+    "therapist_code",
+    "effective_role",
+}
 
 
 @override_settings(PASSWORD_HASHERS=FAST_PASSWORD_HASHERS)
@@ -120,6 +128,7 @@ class AuthApiTestBase(APITestCase):
                 "last_name": "Owner",
                 "roles": [Role.OWNER.value],
                 "therapist_code": None,
+                "effective_role": Role.OWNER.value,
             },
             cls.receptionist.username: {
                 "id": cls.receptionist.pk,
@@ -128,6 +137,7 @@ class AuthApiTestBase(APITestCase):
                 "last_name": "Receptionist",
                 "roles": [Role.RECEPTIONIST.value],
                 "therapist_code": None,
+                "effective_role": Role.RECEPTIONIST.value,
             },
             cls.ot1.username: {
                 "id": cls.ot1.pk,
@@ -136,6 +146,7 @@ class AuthApiTestBase(APITestCase):
                 "last_name": "Therapist One",
                 "roles": [Role.OT.value],
                 "therapist_code": "OT1",
+                "effective_role": Role.OT.value,
             },
             cls.ot2.username: {
                 "id": cls.ot2.pk,
@@ -144,6 +155,7 @@ class AuthApiTestBase(APITestCase):
                 "last_name": "Therapist Two",
                 "roles": [Role.OT.value],
                 "therapist_code": "OT2",
+                "effective_role": Role.OT.value,
             },
             cls.no_roles.username: {
                 "id": cls.no_roles.pk,
@@ -152,6 +164,7 @@ class AuthApiTestBase(APITestCase):
                 "last_name": "No Roles",
                 "roles": [],
                 "therapist_code": None,
+                "effective_role": None,
             },
             cls.multi.username: {
                 "id": cls.multi.pk,
@@ -160,6 +173,7 @@ class AuthApiTestBase(APITestCase):
                 "last_name": "Multi Role",
                 "roles": sorted([Role.OWNER.value, Role.OT.value]),
                 "therapist_code": None,
+                "effective_role": None,
             },
         }
 

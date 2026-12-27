@@ -3,6 +3,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
+from clinic.access import resolve_business_role, resolve_therapist
 from clinic.roles import Role
 
 _RECOGNISED_ROLES = frozenset(role.value for role in Role)
@@ -50,6 +51,7 @@ class UserProfileSerializer(serializers.Serializer):
     last_name = serializers.ReadOnlyField()
     roles = serializers.SerializerMethodField()
     therapist_code = serializers.SerializerMethodField()
+    effective_role = serializers.SerializerMethodField()
 
     def get_roles(self, user):
         return sorted(
@@ -61,3 +63,14 @@ class UserProfileSerializer(serializers.Serializer):
     def get_therapist_code(self, user):
         profile = getattr(user, "therapist_profile", None)
         return profile.code if profile is not None else None
+
+    def get_effective_role(self, user):
+        """Return the user's eligible clinic workspace role, or None."""
+        role = resolve_business_role(user)
+        if role is None:
+            return None
+        if role is Role.OT and resolve_therapist(user) is None:
+            return None
+        if role in (Role.OWNER, Role.RECEPTIONIST, Role.OT):
+            return role.value
+        return None
