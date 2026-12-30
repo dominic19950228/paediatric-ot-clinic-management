@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { fetchHealth } from '../api/health'
+import Button from '../shared/Button'
+import FeedbackMessage from '../shared/FeedbackMessage'
+import Panel from '../shared/Panel'
 import WorkspaceLayout from './WorkspaceLayout'
 import styles from './App.module.css'
 
@@ -48,26 +51,33 @@ function App() {
         <p className={styles.previewNotice}>
           Development preview · Demo identity
         </p>
-        <section className={styles.panel} aria-labelledby="app-title">
-          <p className={styles.eyebrow}>Frontend development environment</p>
-          <h1 id="app-title" className={styles.title}>
-            Development environment
-          </h1>
-          <div className={styles.status} role="status" aria-live="polite">
-            <p className={styles.statusLabel}>Backend connection:</p>
-            <p className={`${styles.statusValue} ${styles[connectionState]}`}>
-              {STATUS_LABELS[connectionState]}
-            </p>
-            {connectionState === 'failed' && (
-              <button
-                type="button"
-                className={styles.retryButton}
-                onClick={retry}
-              >
-                Retry
-              </button>
-            )}
-          </div>
+        <section aria-labelledby="app-title">
+          <Panel>
+            <p className={styles.eyebrow}>Frontend development environment</p>
+            <h1 id="app-title" className={styles.title}>
+              Development environment
+            </h1>
+            <div className={styles.status}>
+              <p className={styles.statusLabel}>Backend connection:</p>
+              {connectionState === 'failed' ? (
+                <FeedbackMessage variant="error">
+                  {STATUS_LABELS.failed}
+                </FeedbackMessage>
+              ) : (
+                <p
+                  className={`${styles.statusValue} ${styles[connectionState]}`}
+                  role="status"
+                >
+                  {STATUS_LABELS[connectionState]}
+                </p>
+              )}
+              {connectionState === 'failed' && (
+                <Button type="button" variant="primary" onClick={retry}>
+                  Retry
+                </Button>
+              )}
+            </div>
+          </Panel>
         </section>
       </div>
     </WorkspaceLayout>

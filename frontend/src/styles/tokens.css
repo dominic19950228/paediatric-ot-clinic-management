@@ -28,6 +28,9 @@
   /* Interactive states */
   --color-focus: #a65310;
   --color-focus-inverse: #ffcf73;
+  --color-danger: var(--color-feedback-error);
+  --color-danger-hover: #74302b;
+  --color-danger-active: #5f2723;
 
   /* Feedback and appointment statuses */
   --color-status-scheduled-bg: #eeeafa;

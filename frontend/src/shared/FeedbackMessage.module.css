@@ -1,0 +1,61 @@
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  overflow-wrap: anywhere;
+}
+
+.label {
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+}
+
+.content {
+  min-width: 0;
+}
+
+.success {
+  border-color: color-mix(
+    in srgb,
+    var(--color-feedback-success) 30%,
+    transparent
+  );
+  background-color: var(--color-feedback-success-bg);
+  color: var(--color-feedback-success);
+}
+
+.error {
+  border-color: color-mix(
+    in srgb,
+    var(--color-feedback-error) 30%,
+    transparent
+  );
+  background-color: var(--color-feedback-error-bg);
+  color: var(--color-feedback-error);
+}
+
+.warning {
+  border-color: color-mix(
+    in srgb,
+    var(--color-feedback-warning) 30%,
+    transparent
+  );
+  background-color: var(--color-feedback-warning-bg);
+  color: var(--color-feedback-warning);
+}
+
+.info {
+  border-color: color-mix(
+    in srgb,
+    var(--color-feedback-info) 30%,
+    transparent
+  );
+  background-color: var(--color-feedback-info-bg);
+  color: var(--color-feedback-info);
+}
