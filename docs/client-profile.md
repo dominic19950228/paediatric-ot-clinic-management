@@ -1,6 +1,6 @@
 # Client profile and family contacts · API v1
 
-**Task 3.5 · Implemented contract.** From a [daily appointment](daily-appointments.md), use client.code to fetch the selected child's profile. The endpoint is read-only. Use only synthetic data.
+**Task 3.5 · Implemented contract.** After [sign-in](authentication.md#try-a-session), use `client.code` from a [daily appointment](daily-appointments.md) to fetch the selected child's profile. The endpoint is read-only. Use only synthetic data.
 
 ## Request
 
@@ -46,5 +46,4 @@ Full example for C01 in the synthetic seed:
 
 Fetch on selection. Clear the previous profile immediately and ignore late results after a switch. On 403 check the existing me endpoint once. If only contact access is missing, keep the authorised schedule available. On 404 clear the profile and refresh the schedule. Show a distinct empty state for zero contacts.
 
-- **3.5B** Write contract tests with real session login, relationship fixtures, access changes and HTTP controls.
-- **3.5C** Implement scoped lookup, read-only serializers, permission, view and URL. Run integration tests and the full regression suite before committing.
+See the [profile tests](../backend/clinic/test_api_client_profile.py) and [HTTP acceptance results](development.md#milestone-3-acceptance).

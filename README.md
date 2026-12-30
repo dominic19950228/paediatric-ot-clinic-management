@@ -2,7 +2,7 @@
 
 A Django and PostgreSQL prototype for a paediatric occupational therapy practice in Sydney. It models appointments, family contacts and waiting lists, with separate access rules for owners, receptionists and occupational therapists (OTs).
 
-**Milestone 3 · In progress** · [Local setup](#run-locally) · [Authentication API](docs/authentication.md) · [Access matrix](#who-can-see-what) · [Data model and ERD](docs/data-model.md) · [Development guide](docs/development.md)
+**v0.3.0 · Milestone 3 complete** · [Local setup](#run-locally) · [Authentication API](docs/authentication.md) · [Daily appointments](docs/daily-appointments.md) · [Client profiles](docs/client-profile.md) · [Access matrix](#who-can-see-what) · [Data model and ERD](docs/data-model.md) · [Development guide](docs/development.md)
 
 > **Synthetic data only.** This is a local development project. Use fictional accounts and records throughout.
 
@@ -13,11 +13,22 @@ A family cancels a Wednesday appointment at 4 pm. The receptionist needs to find
 | Available today | Planned workflow |
 | --- | --- |
 | Browse and edit synthetic records in Django Admin as a system administrator | Run a daily schedule from a role-specific React workspace |
-| Sign in through a session API and check the current workspace role | Retrieve client profiles and authorised family contacts |
-| Exercise eight record visibility rules in automated tests | Cancel appointments, rank candidates and record an offer or refusal |
+| Sign in through a session API and check the current workspace role | Open a client profile from the React schedule |
+| Read a Sydney day of appointments and look up authorised family contacts by client code | Cancel appointments, rank candidates and record an offer or refusal |
 | Import a repeatable demo week into PostgreSQL | Recheck availability and commit a single successful booking under concurrent requests |
 
 The [A18 walkthrough](docs/data-model.md#a18-acceptance-scenario) gives the exact slot, expected candidates and acceptance criteria. With a signed-in business account, use the [daily appointments API](docs/daily-appointments.md) to read the schedule. For the seeded week, `GET /api/v1/appointments/?date=2027-05-05` returns six appointments for OT1 and an empty list for OT2.
+
+### Follow an appointment to a family contact
+
+Run the [PowerShell walkthrough](docs/authentication.md#try-a-session) after setup. It uses the same session for both reads.
+
+| Request | Expected result for `demo_ot1` |
+| --- | --- |
+| [`GET /api/v1/appointments/?date=2027-05-05`](docs/daily-appointments.md) | A13 through A18 in order. At noon in Sydney, four are confirmed and three of those start later that day. A16 is next. |
+| [`GET /api/v1/clients/C16/`](docs/client-profile.md) | The child identified by A16's `client.code`, with G16 as the primary contact |
+
+With `demo_ot2`, the same day returns HTTP 200 with no rows and the C16 lookup returns HTTP 404. An account that loses contact access can still read its authorised schedule. See the [daily schedule OpenAPI examples](docs/daily-appointments.openapi.json).
 
 ## Run locally
 
@@ -63,7 +74,10 @@ flowchart LR
     API --> Profile[User profile]
     Profile --> Access[Role and therapist resolution]
     Consumer --> Schedule[Daily appointments]
-    Schedule --> Selectors[Record selectors]
+    Consumer --> Client[Client profile and contacts]
+    Schedule --> Permissions[Workspace and endpoint permissions]
+    Client --> Permissions
+    Permissions --> Selectors[Record selectors]
     Selectors --> Access
     Access --> ORM[Django ORM]
     Selectors --> ORM
@@ -71,13 +85,14 @@ flowchart LR
     ORM --> DB[(PostgreSQL 16)]
 ```
 
-The API and Admin share Django authentication. Admin has an independent entry policy. The profile reports workspace eligibility. Future clinic endpoints must use the read selectors for lists, detail lookups and nested relationships, then validate writes separately.
+The API and Admin share Django authentication. Admin has an independent entry policy. The profile reports workspace eligibility. Both clinic endpoints check the current group permissions before using selectors to limit records and nested data. Booking changes are planned for M4.
 
 | Layer | Implementation |
 | --- | --- |
 | Runtime | Python 3.12, Docker Compose, PostgreSQL 16 |
 | Backend | Django 5.2.20, Django REST Framework 3.18.3, psycopg 3.3.11 · [dependencies](backend/requirements.txt) |
 | Authentication | [Session views](backend/clinic/api/auth_views.py), [profile serializer](backend/clinic/api/auth_serializers.py), [Admin gate](backend/config/admin_site.py) |
+| Read API | [Routes](backend/clinic/api/urls.py), [endpoint permissions](backend/clinic/api/permissions.py), [daily schedule](backend/clinic/api/appointment_views.py), [client profile](backend/clinic/api/client_views.py) |
 | Authorisation | [Role definitions](backend/clinic/roles.py), [identity resolution](backend/clinic/access.py), [record selectors](backend/clinic/selectors.py) |
 | Data | [Models](backend/clinic/models.py), [admin configuration](backend/clinic/admin.py), [setup and import commands](backend/clinic/management/commands/) |
 
@@ -109,10 +124,11 @@ These are **read selector** results for eligible accounts with the configured gr
 ```powershell
 docker compose exec -T web python manage.py check
 docker compose exec -T web python manage.py makemigrations --check --dry-run
-docker compose exec -T web python manage.py test --shuffle=27432
+docker compose exec -T web python manage.py migrate --check
+docker compose exec -T web python manage.py test --shuffle=3601 --noinput
 ```
 
-**458 tests** at [the M2 test baseline](https://github.com/dominic19950228/paediatric-ot-clinic-management/commit/c94f14c475e4737b2f8f2f1e6431e02ede55fc2f). The [suite breakdown](docs/development.md#test-inventory) includes 149 selector tests and 22 effective-role tests. Counts describe test methods, not coverage percentages.
+**579 automated tests** pass at v0.3.0. The [test inventory](docs/development.md#test-inventory) breaks down the 458 tests from M2 and 121 added in M3. See the [HTTP acceptance results](docs/development.md#milestone-3-acceptance) for the separate session walkthrough.
 
 ## Roadmap
 
@@ -120,8 +136,8 @@ docker compose exec -T web python manage.py test --shuffle=27432
 | --- | --- |
 | M1 · Data and Admin | Complete. Eight models, integrity checks, admin search and repeatable import |
 | M2 · Authentication and authorisation | Complete. Session API, role resolution, restricted Admin and scoped reads |
-| M3 · Clinic REST API | In progress. Read-only daily appointments and authorised family contacts |
-| M3.5 · React workspace | Start after M3 acceptance. Build sign-in, session handling, a read-only daily schedule and family contacts |
+| M3 · Clinic REST API | Complete. Read-only Sydney daily appointments, client profiles and authorised family contacts |
+| M3.5 · React workspace | Next. Build sign-in, session handling, a read-only daily schedule and family contacts |
 | M4 · Scheduling | Add booking, rescheduling and cancellation controls. Validate writes, prevent overlaps and audit changes |
 | M5 · Waiting list | Build the waiting list UI and API. Demonstrate A18 replacement and handle concurrent bookings |
 | M6 · Frontend refinement and UX testing | Test staff workflows, accessibility and responsive layouts, then refine the interface |

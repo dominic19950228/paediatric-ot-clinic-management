@@ -91,7 +91,7 @@ Example item from the same date for OT1:
 | client | Only code (up to 20 characters) and name (up to 150 characters) |
 | therapist_code, room_code | Appointment reference codes (up to 20 characters), or null if hidden |
 
-No database IDs, date of birth, guardian details, emails, account attributes, site, notes or audit timestamps. Request authorised family details separately in Task 3.5 using client.code.
+No database IDs, date of birth, guardian details, emails, account attributes, site, notes or audit timestamps. Use `client.code` to request the [client profile and authorised contacts](client-profile.md) separately.
 
 ## React handoff and acceptance
 

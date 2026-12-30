@@ -38,7 +38,7 @@ Run `docker compose exec web python manage.py setup_demo_users` interactively fo
 
 ## Test inventory
 
-The M2 baseline contains **458** automated tests. Django runs the suite against a separate PostgreSQL test database. The database role needs permission to create the test database.
+Version v0.3.0 contains **579** automated tests, including the 458 from M2. Django runs the suite against a separate PostgreSQL test database. The database role needs permission to create the test database.
 
 | Area | Count |
 | --- | ---: |
@@ -53,13 +53,22 @@ The M2 baseline contains **458** automated tests. Django runs the suite against 
 | Role and therapist resolution | 34 |
 | Record visibility across eight models | 149 |
 | Effective role contract and live changes | 22 |
-| **Total** | **458** |
+| **M2 subtotal** | **458** |
+| Sydney calendar dates and daylight saving | 7 |
+| Workspace permissions and session changes | 20 |
+| Daily appointment queryset | 18 |
+| Daily API responses, parameters and date boundaries | 27 |
+| Daily API permissions, HTTP behaviour and live access changes | 31 |
+| Client profiles and family contacts | 18 |
+| **M3 additions** | **121** |
+| **Total** | **579** |
 
 ```powershell
 docker compose exec -T web python manage.py check
 docker compose exec -T web python manage.py makemigrations --check --dry-run
 docker compose exec -T web python manage.py migrate --check
-docker compose exec -T web python manage.py test --shuffle=27432
+docker compose exec -T web python manage.py test --shuffle=3601 --noinput
+docker compose exec -T web python manage.py test clinic.test_api_daily_appointments clinic.test_api_client_profile
 docker compose exec -T web python manage.py test clinic.test_admin_access_restrictions clinic.test_admin_performance
 docker compose exec -T web python manage.py test clinic.test_auth_effective_role clinic.test_auth_effective_role_changes
 docker compose exec -T web python manage.py test clinic.test_selectors_appointments
@@ -68,6 +77,23 @@ docker compose exec -T web python manage.py test clinic.test_selectors_appointme
 ### Admin query regression checks
 
 [Performance tests](../backend/clinic/test_admin_performance.py) compare a small dataset with eight rows or filter choices. The expected query count must stay flat or fall. Admin lists preload related objects with `list_select_related`. Custom filters also load the user behind a therapist and the site behind a room to avoid one query per label.
+
+## Milestone 3 acceptance
+
+At [fe302cd](https://github.com/dominic19950228/paediatric-ot-clinic-management/commit/fe302cd508b39d1aed1fcb89c3cc7a9ae7d842c2), a separate HTTP check ran against a temporary Django live server and a fresh PostgreSQL test database. The synthetic import, role setup and account setup ran twice. This one-off check is separate from the 579 test methods.
+
+Use the [session walkthrough](authentication.md#try-a-session) with each demo account to compare these results for 5 May 2027. At noon in Sydney, count upcoming appointments by filtering confirmed rows to start times strictly after noon.
+
+| Account | Schedule | C16 profile |
+| --- | --- | --- |
+| Owner, Receptionist, OT1 | Six rows matching the [OpenAPI demo](daily-appointments.openapi.json), four confirmed, three upcoming | Primary guardian G16 |
+| OT2 | 200 with an empty array | 404 when requested directly |
+
+The check also verified that logout and session expiry block both reads. Removing the Receptionist guardian grant blocked the profile while preserving the schedule. Restoring the grant restored access in the same session. With valid CSRF tokens, all 24 write attempts across both endpoints returned 405 and left the checked records unchanged.
+
+### React integration
+
+Use a same-origin API path for the first workspace. Follow the [session rules](authentication.md#client-handling) and use the [Sydney date contract](daily-appointments.md#time-and-ordering). Resolve the selected [profile](client-profile.md) from the returned client code. Clear stale details when the selection changes. Verify cookies, CSRF rotation and logout in the browser during M3.5.
 
 ## Deployment boundary
 

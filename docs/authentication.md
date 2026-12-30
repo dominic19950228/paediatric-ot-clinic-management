@@ -97,13 +97,24 @@ try {
     $headers['X-CSRFToken'] = $login.csrfToken
     try {
         Invoke-RestMethod -Uri "$base/me/" -WebSession $clinicSession
+        $api = 'http://127.0.0.1:8000/api/v1'
+        $day = Invoke-RestMethod -Uri "$api/appointments/?date=2027-05-05" -WebSession $clinicSession
+        $day.results | Select-Object code,start,status
+        $slot = $day.results | Where-Object { $_.code -eq 'A16' } | Select-Object -First 1
+        if ($slot) {
+            $code = [Uri]::EscapeDataString($slot.client.code)
+            $child = Invoke-RestMethod -Uri "$api/clients/$code/" -WebSession $clinicSession
+            $child.contacts | Select-Object code,name,is_primary
+        }
     } finally {
         Invoke-RestMethod -Method Post -Uri "$base/logout/" -Headers $headers -WebSession $clinicSession
     }
 } finally {
-    Remove-Variable body,credential,headers,csrf,clinicSession,login -ErrorAction SilentlyContinue
+    Remove-Variable body,credential,headers,csrf,clinicSession,login,api,day,slot,code,child -ErrorAction SilentlyContinue
 }
 ```
+
+On the original seed, OT1 sees six [appointments](daily-appointments.md). A16 leads to [client C16](client-profile.md) and primary guardian G16. The example skips the lookup if A16 is absent. The inner `finally` logs out even if a read fails.
 
 ## Workspace eligibility
 
