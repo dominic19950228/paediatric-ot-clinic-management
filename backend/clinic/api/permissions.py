@@ -3,7 +3,10 @@
 from rest_framework.permissions import BasePermission
 
 from clinic.access import resolve_effective_role
-from clinic.selectors import can_view_daily_appointments
+from clinic.selectors import (
+    can_view_client_profile,
+    can_view_daily_appointments,
+)
 
 
 class HasClinicWorkspaceAccess(BasePermission):
@@ -26,3 +29,14 @@ class HasDailyAppointmentReadAccess(BasePermission):
 
     def has_permission(self, request, view) -> bool:
         return can_view_daily_appointments(request.user)
+
+
+class HasClientProfileReadAccess(BasePermission):
+    """Allow users eligible to read the client profile endpoint.
+
+    Endpoint eligibility does not grant access to individual clients or
+    their contacts; those remain scoped by ``client_profiles_for``.
+    """
+
+    def has_permission(self, request, view) -> bool:
+        return can_view_client_profile(request.user)

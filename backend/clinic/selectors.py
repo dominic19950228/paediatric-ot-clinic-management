@@ -1,7 +1,7 @@
 """Permission-aware QuerySet selectors for clinic records."""
 
 from django.contrib.auth.models import Group
-from django.db.models import CharField, OuterRef, QuerySet, Subquery
+from django.db.models import CharField, OuterRef, Prefetch, QuerySet, Subquery
 
 from .access import (
     resolve_business_role,
@@ -75,6 +75,36 @@ def can_view_daily_appointments(user) -> bool:
     required_permissions = (
         _VIEW_APPOINTMENT_PERMISSION,
         _VIEW_CLIENT_PERMISSION,
+    )
+    role_permissions = get_role_permissions(role)
+    if not all(
+        permission in role_permissions
+        for permission in required_permissions
+    ):
+        return False
+    return all(
+        _has_role_permission(user, role, permission)
+        for permission in required_permissions
+    )
+
+
+def can_view_client_profile(user) -> bool:
+    """Return whether the user may access the client profile endpoint.
+
+    Requires an effective clinic workspace role whose role definition and
+    matching business Group both grant ``clinic.view_client``,
+    ``clinic.view_guardian`` and ``clinic.view_clientguardian``. Endpoint
+    eligibility does not determine which clients are visible; record scope
+    is still applied separately by ``client_profiles_for``.
+    """
+    role = resolve_effective_role(user)
+    if role is None:
+        return False
+
+    required_permissions = (
+        _VIEW_CLIENT_PERMISSION,
+        _VIEW_GUARDIAN_PERMISSION,
+        _VIEW_CLIENTGUARDIAN_PERMISSION,
     )
     role_permissions = get_role_permissions(role)
     if not all(
@@ -366,6 +396,42 @@ def visible_therapists_for(user) -> QuerySet[Therapist]:
     if not _can_view_reference_data(user, _VIEW_THERAPIST_PERMISSION):
         return Therapist.objects.none()
     return Therapist.objects.all()
+
+
+def client_profiles_for(user) -> QuerySet[Client]:
+    """Prepare visible clients for profile API serialization.
+
+    Record visibility is inherited from ``visible_clients_for``. The assigned
+    therapist code is annotated only from the user's permission-scoped
+    therapist queryset, producing SQL NULL when unassigned or unavailable.
+    Visible guardian links are prefetched for each client in display order
+    and exposed as ``visible_contacts``.
+    """
+    visible_assigned_therapist_code = Subquery(
+        visible_therapists_for(user)
+        .filter(pk=OuterRef("assigned_therapist_id"))
+        .values("code")[:1],
+        output_field=CharField(max_length=20),
+    )
+    visible_contacts = (
+        visible_client_guardians_for(user)
+        .filter(guardian_id__in=visible_guardians_for(user).values("pk"))
+        .select_related("guardian")
+        .order_by("-is_primary", "guardian__code")
+    )
+    return (
+        visible_clients_for(user)
+        .annotate(
+            visible_assigned_therapist_code=visible_assigned_therapist_code
+        )
+        .prefetch_related(
+            Prefetch(
+                "guardian_links",
+                queryset=visible_contacts,
+                to_attr="visible_contacts",
+            )
+        )
+    )
 
 
 def daily_appointments_for(user) -> QuerySet[Appointment]:

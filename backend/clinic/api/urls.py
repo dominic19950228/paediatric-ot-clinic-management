@@ -9,6 +9,7 @@ from .auth_views import (
     LoginView,
     LogoutView,
 )
+from .client_views import ClientProfileView
 from .views import HealthCheckView
 
 app_name = "clinic_api"
@@ -23,5 +24,10 @@ urlpatterns = [
         "appointments/",
         DailyAppointmentListView.as_view(),
         name="appointment-list",
+    ),
+    path(
+        "clients/<str:code>/",
+        ClientProfileView.as_view(),
+        name="client-detail",
     ),
 ]
