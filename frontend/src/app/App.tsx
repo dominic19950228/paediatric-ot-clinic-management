@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchHealth } from '../api/health'
+import WorkspaceLayout from './WorkspaceLayout'
 import styles from './App.module.css'
 
 type ConnectionState = 'checking' | 'connected' | 'failed'
@@ -40,26 +41,36 @@ function App() {
     setAttempt((currentAttempt) => currentAttempt + 1)
   }
 
+  // Temporary presentation values; replaced by the authenticated user in Task 3.5.4.
   return (
-    <main className={styles.page}>
-      <section className={styles.panel} aria-labelledby="app-title">
-        <p className={styles.eyebrow}>Frontend development environment</p>
-        <h1 id="app-title" className={styles.title}>
-          OT Clinic Manager
-        </h1>
-        <div className={styles.status} role="status" aria-live="polite">
-          <p className={styles.statusLabel}>Backend connection:</p>
-          <p className={`${styles.statusValue} ${styles[connectionState]}`}>
-            {STATUS_LABELS[connectionState]}
-          </p>
-          {connectionState === 'failed' && (
-            <button type="button" className={styles.retryButton} onClick={retry}>
-              Retry
-            </button>
-          )}
-        </div>
-      </section>
-    </main>
+    <WorkspaceLayout displayName="Alex Morgan" role="Receptionist">
+      <div className={styles.content}>
+        <p className={styles.previewNotice}>
+          Development preview · Demo identity
+        </p>
+        <section className={styles.panel} aria-labelledby="app-title">
+          <p className={styles.eyebrow}>Frontend development environment</p>
+          <h1 id="app-title" className={styles.title}>
+            Development environment
+          </h1>
+          <div className={styles.status} role="status" aria-live="polite">
+            <p className={styles.statusLabel}>Backend connection:</p>
+            <p className={`${styles.statusValue} ${styles[connectionState]}`}>
+              {STATUS_LABELS[connectionState]}
+            </p>
+            {connectionState === 'failed' && (
+              <button
+                type="button"
+                className={styles.retryButton}
+                onClick={retry}
+              >
+                Retry
+              </button>
+            )}
+          </div>
+        </section>
+      </div>
+    </WorkspaceLayout>
   )
 }
 

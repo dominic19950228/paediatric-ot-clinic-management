@@ -1,13 +1,16 @@
-.page {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: var(--space-12) var(--page-padding-inline);
+.content {
+  width: min(100%, 34rem);
+  margin: 0 auto;
+}
+
+.previewNotice {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
 }
 
 .panel {
-  width: min(100%, 34rem);
   overflow-wrap: anywhere;
   padding: var(--space-6);
   border: 1px solid var(--color-border);

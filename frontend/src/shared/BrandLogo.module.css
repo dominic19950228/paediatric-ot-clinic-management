@@ -1,0 +1,26 @@
+.logo {
+  display: block;
+  width: 36px;
+  height: 36px;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+
+.sun {
+  fill: var(--color-accent-sun);
+}
+
+.mintLeaf {
+  fill: var(--color-accent-mint);
+}
+
+.paleLeaf {
+  fill: var(--color-accent-leaf);
+}
+
+@media (max-width: 640px) {
+  .logo {
+    width: 28px;
+    height: 28px;
+  }
+}
