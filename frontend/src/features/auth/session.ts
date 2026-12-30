@@ -44,6 +44,9 @@ export type SessionState =
       user: UnavailableProfile
     }
   | {
+      status: 'locked'
+    }
+  | {
       status: 'checkFailed'
       notice: SessionNotice
     }
@@ -99,6 +102,9 @@ export type SessionAction =
       type: 'SESSION_EXPIRED'
     }
   | {
+      type: 'SESSION_LOCKED'
+    }
+  | {
       type: 'NOTICE_CLEARED'
     }
 
@@ -149,6 +155,7 @@ export function sessionReducer(
         case 'signedOut':
         case 'ready':
         case 'unavailable':
+        case 'locked':
         case 'checkFailed':
         case 'signingIn':
           return { status: 'checking' }
@@ -207,6 +214,7 @@ export function sessionReducer(
       switch (state.status) {
         case 'ready':
         case 'unavailable':
+        case 'locked':
         case 'logoutFailed':
           return { status: 'signingOut' }
         case 'checking':
@@ -241,6 +249,7 @@ export function sessionReducer(
         case 'checking':
         case 'ready':
         case 'unavailable':
+        case 'locked':
         case 'checkFailed':
           return {
             status: 'signedOut',
@@ -251,6 +260,23 @@ export function sessionReducer(
         case 'signingIn':
         case 'signingOut':
         case 'logoutFailed':
+          return state
+        default:
+          return assertNever(state)
+      }
+
+    case 'SESSION_LOCKED':
+      switch (state.status) {
+        case 'ready':
+        case 'unavailable':
+          return { status: 'locked' }
+        case 'checking':
+        case 'signedOut':
+        case 'signingIn':
+        case 'checkFailed':
+        case 'signingOut':
+        case 'logoutFailed':
+        case 'locked':
           return state
         default:
           return assertNever(state)

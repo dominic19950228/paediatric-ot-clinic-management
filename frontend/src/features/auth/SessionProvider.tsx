@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react'
 import type { ReactNode } from 'react'
 import {
   getCsrf,
@@ -19,6 +26,7 @@ import type {
   SessionNotice,
   SessionState,
 } from './session'
+import { useSessionTimeout } from './useSessionTimeout'
 
 interface SessionProviderProps {
   children: ReactNode
@@ -100,7 +108,11 @@ function isUncertainLoginFailure(error: AuthApiError): boolean {
 
 export default function SessionProvider({ children }: SessionProviderProps) {
   const [state, dispatch] = useReducer(sessionReducer, initialSessionState)
+  const [sessionEpoch, setSessionEpoch] = useState(0)
   const stateRef = useRef<SessionState>(initialSessionState)
+  const sessionEpochRef = useRef(0)
+  // Preserve the origin of a session check across transient failures and retries.
+  const wasAuthenticatedRef = useRef(false)
   const csrfTokenRef = useRef<string | null>(null)
   const generationRef = useRef(0)
   const controllerRef = useRef<AbortController | null>(null)
@@ -109,7 +121,22 @@ export default function SessionProvider({ children }: SessionProviderProps) {
   const mountedRef = useRef(true)
 
   const applyAction = useCallback((action: SessionAction): void => {
-    stateRef.current = sessionReducer(stateRef.current, action)
+    const previousState = stateRef.current
+    const nextState = sessionReducer(previousState, action)
+    stateRef.current = nextState
+    if (nextState.status === 'signedOut') {
+      wasAuthenticatedRef.current = false
+    }
+
+    if (
+      nextState !== previousState &&
+      (action.type === 'CHECK_SUCCEEDED' || action.type === 'LOGIN_SUCCEEDED')
+    ) {
+      wasAuthenticatedRef.current = true
+      sessionEpochRef.current += 1
+      setSessionEpoch(sessionEpochRef.current)
+    }
+
     dispatch(action)
   }, [])
 
@@ -435,6 +462,7 @@ export default function SessionProvider({ children }: SessionProviderProps) {
     if (
       status !== 'ready' &&
       status !== 'unavailable' &&
+      status !== 'locked' &&
       status !== 'logoutFailed'
     ) {
       return
@@ -472,13 +500,14 @@ export default function SessionProvider({ children }: SessionProviderProps) {
       status !== 'signedOut' &&
       status !== 'ready' &&
       status !== 'unavailable' &&
+      status !== 'locked' &&
       status !== 'checkFailed'
     ) {
       return
     }
 
     await beginTrackedCheck({
-      previousAuthenticated: status === 'ready' || status === 'unavailable',
+      previousAuthenticated: wasAuthenticatedRef.current,
       clearCsrf: true,
     })
   }, [beginTrackedCheck])
@@ -488,6 +517,27 @@ export default function SessionProvider({ children }: SessionProviderProps) {
       applyAction({ type: 'NOTICE_CLEARED' })
     }
   }, [applyAction])
+
+  const lockSession = useCallback(
+    (expectedEpoch: number): void => {
+      if (!mountedRef.current || mutationInFlightRef.current) {
+        return
+      }
+
+      if (sessionEpochRef.current !== expectedEpoch) {
+        return
+      }
+
+      const status = stateRef.current.status
+      if (status !== 'ready' && status !== 'unavailable') {
+        return
+      }
+
+      csrfTokenRef.current = null
+      applyAction({ type: 'SESSION_LOCKED' })
+    },
+    [applyAction],
+  )
 
   useEffect(() => {
     mountedRef.current = true
@@ -505,6 +555,8 @@ export default function SessionProvider({ children }: SessionProviderProps) {
       checkPromiseRef.current = null
     }
   }, [abortActiveController, beginTrackedCheck])
+
+  useSessionTimeout(state, sessionEpoch, lockSession)
 
   const contextValue = useMemo<SessionContextValue>(
     () => ({

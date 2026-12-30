@@ -140,6 +140,33 @@ function App() {
         </RecoveryScreen>
       )
 
+    case 'locked':
+      return (
+        <RecoveryScreen
+          heading="Workspace locked"
+          message="Your workspace has been locked due to inactivity. Check your session to continue."
+        >
+          <div className={styles.actions}>
+            <Button
+              variant="primary"
+              onClick={() => {
+                void recheck()
+              }}
+            >
+              Check session
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                void logout()
+              }}
+            >
+              Sign out
+            </Button>
+          </div>
+        </RecoveryScreen>
+      )
+
     case 'checkFailed':
       return (
         <RecoveryScreen
