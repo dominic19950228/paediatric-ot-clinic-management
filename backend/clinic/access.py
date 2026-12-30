@@ -59,3 +59,20 @@ def resolve_therapist(user) -> Therapist | None:
     if resolve_business_role(user) is not Role.OT:
         return None
     return Therapist.objects.filter(user_id=user.pk).first()
+
+
+def resolve_effective_role(user) -> Role | None:
+    """Determine a user's eligible clinic workspace role.
+
+    Returns the user's single recognised business role when they are active,
+    not a superuser, and (for OTs) linked to an existing Therapist profile.
+    Eligibility alone does not grant access to individual clinic records.
+    """
+    role = resolve_business_role(user)
+    if role is None:
+        return None
+    if role is Role.OT and resolve_therapist(user) is None:
+        return None
+    if role in (Role.OWNER, Role.RECEPTIONIST, Role.OT):
+        return role
+    return None
