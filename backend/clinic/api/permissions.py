@@ -3,6 +3,7 @@
 from rest_framework.permissions import BasePermission
 
 from clinic.access import resolve_effective_role
+from clinic.selectors import can_view_daily_appointments
 
 
 class HasClinicWorkspaceAccess(BasePermission):
@@ -14,3 +15,14 @@ class HasClinicWorkspaceAccess(BasePermission):
 
     def has_permission(self, request, view) -> bool:
         return resolve_effective_role(request.user) is not None
+
+
+class HasDailyAppointmentReadAccess(BasePermission):
+    """Allow users eligible to read the daily appointments endpoint.
+
+    Endpoint eligibility does not grant access to individual clinic records;
+    those remain scoped by the appointment selector.
+    """
+
+    def has_permission(self, request, view) -> bool:
+        return can_view_daily_appointments(request.user)

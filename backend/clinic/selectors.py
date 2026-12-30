@@ -1,9 +1,13 @@
 """Permission-aware QuerySet selectors for clinic records."""
 
 from django.contrib.auth.models import Group
-from django.db.models import QuerySet
+from django.db.models import CharField, OuterRef, QuerySet, Subquery
 
-from .access import resolve_business_role, resolve_therapist
+from .access import (
+    resolve_business_role,
+    resolve_effective_role,
+    resolve_therapist,
+)
 from .models import (
     Appointment,
     Client,
@@ -52,6 +56,35 @@ def _has_role_permission(user, role: Role, permission: str) -> bool:
             permissions__codename=codename,
         )
         .exists()
+    )
+
+
+def can_view_daily_appointments(user) -> bool:
+    """Return whether the user may access the daily appointments endpoint.
+
+    Requires an effective clinic workspace role whose role definition and
+    matching business Group both grant ``clinic.view_appointment`` and
+    ``clinic.view_client``. Endpoint eligibility does not determine which
+    individual appointments are visible; record visibility is still scoped
+    separately by ``visible_appointments_for``.
+    """
+    role = resolve_effective_role(user)
+    if role is None:
+        return False
+
+    required_permissions = (
+        _VIEW_APPOINTMENT_PERMISSION,
+        _VIEW_CLIENT_PERMISSION,
+    )
+    role_permissions = get_role_permissions(role)
+    if not all(
+        permission in role_permissions
+        for permission in required_permissions
+    ):
+        return False
+    return all(
+        _has_role_permission(user, role, permission)
+        for permission in required_permissions
     )
 
 
@@ -333,3 +366,35 @@ def visible_therapists_for(user) -> QuerySet[Therapist]:
     if not _can_view_reference_data(user, _VIEW_THERAPIST_PERMISSION):
         return Therapist.objects.none()
     return Therapist.objects.all()
+
+
+def daily_appointments_for(user) -> QuerySet[Appointment]:
+    """Prepare visible appointments for daily API serialization.
+
+    Record visibility is inherited from ``visible_appointments_for`` and the
+    client relationship is preloaded. Therapist and room codes are annotated
+    only from the user's permission-scoped reference querysets, producing
+    SQL NULL when unavailable while retaining every appointment. Requested
+    date filtering is applied separately by the caller.
+    """
+    visible_therapist_code = Subquery(
+        visible_therapists_for(user)
+        .filter(pk=OuterRef("therapist_id"))
+        .values("code")[:1],
+        output_field=CharField(max_length=20),
+    )
+    visible_room_code = Subquery(
+        visible_rooms_for(user)
+        .filter(pk=OuterRef("room_id"))
+        .values("code")[:1],
+        output_field=CharField(max_length=20),
+    )
+    return (
+        visible_appointments_for(user)
+        .select_related("client")
+        .annotate(
+            visible_therapist_code=visible_therapist_code,
+            visible_room_code=visible_room_code,
+        )
+        .order_by("start", "code")
+    )

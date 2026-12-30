@@ -1,0 +1,398 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OT Clinic Manager daily appointments",
+    "version": "1.0.0",
+    "description": "Read-only daily appointments. See daily-appointments.md for access rules and error precedence."
+  },
+  "paths": {
+    "/api/v1/appointments/": {
+      "get": {
+        "operationId": "listDailyAppointments",
+        "summary": "List visible appointments starting on one Sydney date",
+        "description": "Only date is accepted, exactly once. Sorted by start instant then code. Unpaginated. See companion contract for field visibility.",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "description": "Strict ASCII calendar date with representable Sydney midnight boundaries.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "example": "2027-05-05"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "All visible rows, possibly empty.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Includes private and no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailySchedule"
+                },
+                "examples": {
+                  "demo": {
+                    "value": {
+                      "date": "2027-05-05",
+                      "timezone": "Australia/Sydney",
+                      "results": [
+                        {
+                          "code": "A13",
+                          "start": "2027-05-05T09:00:00+10:00",
+                          "end": "2027-05-05T10:00:00+10:00",
+                          "status": "Completed",
+                          "client": {
+                            "code": "C13",
+                            "name": "Demo Child 13"
+                          },
+                          "therapist_code": "OT1",
+                          "room_code": "R1"
+                        },
+                        {
+                          "code": "A14",
+                          "start": "2027-05-05T10:00:00+10:00",
+                          "end": "2027-05-05T11:00:00+10:00",
+                          "status": "Completed",
+                          "client": {
+                            "code": "C14",
+                            "name": "Demo Child 14"
+                          },
+                          "therapist_code": "OT1",
+                          "room_code": "R1"
+                        },
+                        {
+                          "code": "A15",
+                          "start": "2027-05-05T11:00:00+10:00",
+                          "end": "2027-05-05T12:00:00+10:00",
+                          "status": "Confirmed",
+                          "client": {
+                            "code": "C15",
+                            "name": "Demo Child 15"
+                          },
+                          "therapist_code": "OT1",
+                          "room_code": "R1"
+                        },
+                        {
+                          "code": "A16",
+                          "start": "2027-05-05T13:00:00+10:00",
+                          "end": "2027-05-05T14:00:00+10:00",
+                          "status": "Confirmed",
+                          "client": {
+                            "code": "C16",
+                            "name": "Demo Child 16"
+                          },
+                          "therapist_code": "OT1",
+                          "room_code": "R1"
+                        },
+                        {
+                          "code": "A17",
+                          "start": "2027-05-05T15:00:00+10:00",
+                          "end": "2027-05-05T16:00:00+10:00",
+                          "status": "Confirmed",
+                          "client": {
+                            "code": "C17",
+                            "name": "Demo Child 17"
+                          },
+                          "therapist_code": "OT1",
+                          "room_code": "R1"
+                        },
+                        {
+                          "code": "A18",
+                          "start": "2027-05-05T16:00:00+10:00",
+                          "end": "2027-05-05T17:00:00+10:00",
+                          "status": "Confirmed",
+                          "client": {
+                            "code": "C18",
+                            "name": "Demo Child 18"
+                          },
+                          "therapist_code": "OT1",
+                          "room_code": "R1"
+                        }
+                      ]
+                    }
+                  },
+                  "empty": {
+                    "value": {
+                      "date": "2027-05-05",
+                      "timezone": "Australia/Sydney",
+                      "results": []
+                    }
+                  },
+                  "restricted": {
+                    "value": {
+                      "date": "2027-05-05",
+                      "timezone": "Australia/Sydney",
+                      "results": [
+                        {
+                          "code": "A13",
+                          "start": "2027-05-05T09:00:00+10:00",
+                          "end": "2027-05-05T10:00:00+10:00",
+                          "status": "Completed",
+                          "client": {
+                            "code": "C13",
+                            "name": "Demo Child 13"
+                          },
+                          "therapist_code": null,
+                          "room_code": null
+                        }
+                      ]
+                    },
+                    "summary": "Separate one-appointment fixture with both reference grants removed"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Includes private and no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryError"
+                },
+                "examples": {
+                  "unknown": {
+                    "value": {
+                      "detail": "Unsupported query parameter."
+                    }
+                  },
+                  "missing": {
+                    "value": {
+                      "detail": "Provide exactly one date parameter."
+                    }
+                  },
+                  "invalid": {
+                    "value": {
+                      "detail": "Provide a valid Sydney date in YYYY-MM-DD format."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No session, workspace eligibility or required group read grant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Includes private and no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "denied": {
+                    "value": {
+                      "detail": "You do not have permission to perform this action."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The request does not accept JSON.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Includes private and no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "unacceptable": {
+                    "value": {
+                      "detail": "Could not satisfy the request Accept header."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessionid"
+      }
+    },
+    "schemas": {
+      "DailySchedule": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "timezone",
+          "results"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "timezone": {
+            "type": "string",
+            "const": "Australia/Sydney"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Appointment"
+            }
+          }
+        }
+      },
+      "Appointment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "start",
+          "end",
+          "status",
+          "client",
+          "therapist_code",
+          "room_code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "start": {
+            "type": "string",
+            "description": "ISO 8601 Sydney local timestamp including numeric offset. Preserve non-zero microseconds. Historical offsets may include seconds.",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{6})?\\+[0-9]{2}:[0-9]{2}(:[0-9]{2})?$"
+          },
+          "end": {
+            "type": "string",
+            "description": "ISO 8601 Sydney local timestamp including numeric offset. Preserve non-zero microseconds. Historical offsets may include seconds.",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{6})?\\+[0-9]{2}:[0-9]{2}(:[0-9]{2})?$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Scheduled",
+              "Confirmed",
+              "Completed",
+              "Cancelled",
+              "NoShow"
+            ]
+          },
+          "client": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "name"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 150
+              }
+            }
+          },
+          "therapist_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "room_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 20
+          }
+        }
+      },
+      "QueryError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string",
+            "enum": [
+              "Unsupported query parameter.",
+              "Provide exactly one date parameter.",
+              "Provide a valid Sydney date in YYYY-MM-DD format."
+            ]
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

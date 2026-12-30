@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from .appointment_views import DailyAppointmentListView
 from .auth_views import (
     CsrfTokenView,
     CurrentUserView,
@@ -18,4 +19,9 @@ urlpatterns = [
     path("auth/login/", LoginView.as_view(), name="auth-login"),
     path("auth/me/", CurrentUserView.as_view(), name="auth-me"),
     path("auth/logout/", LogoutView.as_view(), name="auth-logout"),
+    path(
+        "appointments/",
+        DailyAppointmentListView.as_view(),
+        name="appointment-list",
+    ),
 ]

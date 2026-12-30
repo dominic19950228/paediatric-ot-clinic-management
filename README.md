@@ -2,7 +2,7 @@
 
 A Django and PostgreSQL prototype for a paediatric occupational therapy practice in Sydney. It models appointments, family contacts and waiting lists, with separate access rules for owners, receptionists and occupational therapists (OTs).
 
-**Milestone 2 · Complete (v0.2.0)** · [Local setup](#run-locally) · [Authentication API](docs/authentication.md) · [Access matrix](#who-can-see-what) · [Data model and ERD](docs/data-model.md) · [Development guide](docs/development.md)
+**Milestone 3 · In progress** · [Local setup](#run-locally) · [Authentication API](docs/authentication.md) · [Access matrix](#who-can-see-what) · [Data model and ERD](docs/data-model.md) · [Development guide](docs/development.md)
 
 > **Synthetic data only.** This is a local development project. Use fictional accounts and records throughout.
 
@@ -13,11 +13,11 @@ A family cancels a Wednesday appointment at 4 pm. The receptionist needs to find
 | Available today | Planned workflow |
 | --- | --- |
 | Browse and edit synthetic records in Django Admin as a system administrator | Run a daily schedule from a role-specific React workspace |
-| Sign in through a session API and check the current workspace role | Retrieve scoped lists, details and family contacts through clinic APIs |
+| Sign in through a session API and check the current workspace role | Retrieve client profiles and authorised family contacts |
 | Exercise eight record visibility rules in automated tests | Cancel appointments, rank candidates and record an offer or refusal |
 | Import a repeatable demo week into PostgreSQL | Recheck availability and commit a single successful booking under concurrent requests |
 
-The [A18 walkthrough](docs/data-model.md#a18-acceptance-scenario) gives the exact slot, expected candidates and acceptance criteria. The five live API routes cover health and authentication. Clinic records are currently accessible through the administrator interface and Python code.
+The [A18 walkthrough](docs/data-model.md#a18-acceptance-scenario) gives the exact slot, expected candidates and acceptance criteria. With a signed-in business account, use the [daily appointments API](docs/daily-appointments.md) to read the schedule. For the seeded week, `GET /api/v1/appointments/?date=2027-05-05` returns six appointments for OT1 and an empty list for OT2.
 
 ## Run locally
 
@@ -62,7 +62,8 @@ flowchart LR
     Consumer[API client] --> API[DRF session endpoints]
     API --> Profile[User profile]
     Profile --> Access[Role and therapist resolution]
-    Tests[Visibility tests] --> Selectors[Eight read selectors]
+    Consumer --> Schedule[Daily appointments]
+    Schedule --> Selectors[Record selectors]
     Selectors --> Access
     Access --> ORM[Django ORM]
     Selectors --> ORM
