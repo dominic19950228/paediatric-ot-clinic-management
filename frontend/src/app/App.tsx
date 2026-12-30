@@ -1,0 +1,66 @@
+import { useEffect, useState } from 'react'
+import { fetchHealth } from '../api/health'
+import styles from './App.module.css'
+
+type ConnectionState = 'checking' | 'connected' | 'failed'
+
+const STATUS_LABELS: Record<ConnectionState, string> = {
+  checking: 'Checking...',
+  connected: 'Connected',
+  failed: 'Connection failed',
+}
+
+function App() {
+  const [connectionState, setConnectionState] =
+    useState<ConnectionState>('checking')
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    fetchHealth(controller.signal)
+      .then(() => {
+        if (!controller.signal.aborted) {
+          setConnectionState('connected')
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setConnectionState('failed')
+        }
+      })
+
+    return () => {
+      controller.abort()
+    }
+  }, [attempt])
+
+  const retry = () => {
+    setConnectionState('checking')
+    setAttempt((currentAttempt) => currentAttempt + 1)
+  }
+
+  return (
+    <main className={styles.page}>
+      <section className={styles.panel} aria-labelledby="app-title">
+        <p className={styles.eyebrow}>Frontend development environment</p>
+        <h1 id="app-title" className={styles.title}>
+          OT Clinic Manager
+        </h1>
+        <div className={styles.status} role="status" aria-live="polite">
+          <p className={styles.statusLabel}>Backend connection:</p>
+          <p className={`${styles.statusValue} ${styles[connectionState]}`}>
+            {STATUS_LABELS[connectionState]}
+          </p>
+          {connectionState === 'failed' && (
+            <button type="button" className={styles.retryButton} onClick={retry}>
+              Retry
+            </button>
+          )}
+        </div>
+      </section>
+    </main>
+  )
+}
+
+export default App

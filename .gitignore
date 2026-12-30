@@ -27,6 +27,17 @@ htmlcov/
 .idea/
 .vscode/
 
+# Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+frontend/.env.local
+frontend/.env.*.local
+
 # OS
 .DS_Store
 Thumbs.db
