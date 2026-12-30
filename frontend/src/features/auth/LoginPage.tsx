@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
+import type { LoginCredentials } from '../../api/auth'
 import BrandLogo from '../../shared/BrandLogo'
 import Button from '../../shared/Button'
 import FeedbackMessage from '../../shared/FeedbackMessage'
@@ -7,10 +8,7 @@ import Panel from '../../shared/Panel'
 import TextField from '../../shared/TextField'
 import styles from './LoginPage.module.css'
 
-export interface LoginCredentials {
-  username: string
-  password: string
-}
+export type { LoginCredentials } from '../../api/auth'
 
 export interface LoginPageProps {
   onSignIn?: (credentials: LoginCredentials) => void

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
+import type { WorkspaceRole } from '../api/auth'
 import AppHeader from './AppHeader'
-import type { WorkspaceRole } from './AppHeader'
 import styles from './WorkspaceLayout.module.css'
 
 export interface WorkspaceLayoutProps {

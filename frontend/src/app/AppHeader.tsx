@@ -1,7 +1,8 @@
+import type { WorkspaceRole } from '../api/auth'
 import BrandLogo from '../shared/BrandLogo'
 import styles from './AppHeader.module.css'
 
-export type WorkspaceRole = 'Owner' | 'Receptionist' | 'OT'
+export type { WorkspaceRole } from '../api/auth'
 
 export interface AppHeaderProps {
   displayName: string
