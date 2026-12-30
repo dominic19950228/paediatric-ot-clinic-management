@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useReducer,
   useRef,
@@ -26,6 +27,11 @@ import type {
   SessionNotice,
   SessionState,
 } from './session'
+import {
+  concealApplication,
+  revealApplication,
+  usePageLifecycle,
+} from './usePageLifecycle'
 import { useSessionTimeout } from './useSessionTimeout'
 
 interface SessionProviderProps {
@@ -106,9 +112,14 @@ function isUncertainLoginFailure(error: AuthApiError): boolean {
   return true
 }
 
+function assertNever(value: never): never {
+  throw new Error(`Unexpected session value: ${String(value)}`)
+}
+
 export default function SessionProvider({ children }: SessionProviderProps) {
   const [state, dispatch] = useReducer(sessionReducer, initialSessionState)
   const [sessionEpoch, setSessionEpoch] = useState(0)
+  const [restorationRevision, setRestorationRevision] = useState(0)
   const stateRef = useRef<SessionState>(initialSessionState)
   const sessionEpochRef = useRef(0)
   // Preserve the origin of a session check across transient failures and retries.
@@ -119,6 +130,11 @@ export default function SessionProvider({ children }: SessionProviderProps) {
   const checkPromiseRef = useRef<Promise<void> | null>(null)
   const mutationInFlightRef = useRef(false)
   const mountedRef = useRef(true)
+  const pageSuspendedRef = useRef(false)
+  const restorationTokenRef = useRef(0)
+  const pendingRestorationTokenRef = useRef<number | null>(null)
+  const restorationInProgressRef = useRef(false)
+  const restorationStartEpochRef = useRef(0)
 
   const applyAction = useCallback((action: SessionAction): void => {
     const previousState = stateRef.current
@@ -539,6 +555,153 @@ export default function SessionProvider({ children }: SessionProviderProps) {
     [applyAction],
   )
 
+  const { isExpired } = useSessionTimeout(
+    state,
+    sessionEpoch,
+    lockSession,
+  )
+
+  const clearOperationController = useCallback(
+    (controller: AbortController): void => {
+      if (controllerRef.current === controller) {
+        controllerRef.current = null
+      }
+    },
+    [],
+  )
+
+  const finishRestoration = useCallback((token: number): void => {
+    if (restorationTokenRef.current === token) {
+      restorationInProgressRef.current = false
+    }
+  }, [])
+
+  const trackRestoration = useCallback(
+    (token: number, promise: Promise<void>): void => {
+      void promise.then(
+        () => finishRestoration(token),
+        () => finishRestoration(token),
+      )
+    },
+    [finishRestoration],
+  )
+
+  const handlePageHidePersisted = useCallback((): void => {
+    if (!mountedRef.current) {
+      return
+    }
+
+    concealApplication()
+    pageSuspendedRef.current = true
+    restorationTokenRef.current += 1
+    pendingRestorationTokenRef.current = null
+    restorationInProgressRef.current = false
+    abortActiveController()
+    generationRef.current += 1
+    checkPromiseRef.current = null
+    csrfTokenRef.current = null
+    mutationInFlightRef.current = false
+  }, [abortActiveController])
+
+  const handlePageShowNormal = useCallback((): void => {
+    pageSuspendedRef.current = false
+    pendingRestorationTokenRef.current = null
+    restorationInProgressRef.current = false
+    revealApplication()
+  }, [])
+
+  const handlePageShowPersisted = useCallback((): void => {
+    if (!mountedRef.current) {
+      return
+    }
+
+    concealApplication()
+
+    const wasSuspended = pageSuspendedRef.current
+    pageSuspendedRef.current = false
+
+    if (!wasSuspended && restorationInProgressRef.current) {
+      pendingRestorationTokenRef.current = restorationTokenRef.current
+      setRestorationRevision((revision) => revision + 1)
+      return
+    }
+
+    const restorationToken = restorationTokenRef.current + 1
+    restorationTokenRef.current = restorationToken
+    pendingRestorationTokenRef.current = restorationToken
+    restorationInProgressRef.current = true
+    restorationStartEpochRef.current = sessionEpochRef.current
+
+    abortActiveController()
+    generationRef.current += 1
+    checkPromiseRef.current = null
+    csrfTokenRef.current = null
+    mutationInFlightRef.current = false
+
+    setRestorationRevision((revision) => revision + 1)
+
+    const status = stateRef.current.status
+
+    switch (status) {
+      case 'ready':
+      case 'unavailable': {
+        if (isExpired()) {
+          restorationInProgressRef.current = false
+          lockSession(sessionEpochRef.current)
+          return
+        }
+
+        const checkPromise = beginTrackedCheck({
+          previousAuthenticated: wasAuthenticatedRef.current,
+          clearCsrf: true,
+        })
+        trackRestoration(restorationToken, checkPromise)
+        return
+      }
+
+      case 'checking':
+      case 'signingIn': {
+        const checkPromise = beginTrackedCheck({
+          previousAuthenticated: wasAuthenticatedRef.current,
+          clearCsrf: true,
+        })
+        trackRestoration(restorationToken, checkPromise)
+        return
+      }
+
+      case 'signingOut': {
+        const operation = beginOperation()
+        const reconcilePromise = reconcileLogout(operation)
+        void reconcilePromise.then(
+          () => clearOperationController(operation.controller),
+          () => clearOperationController(operation.controller),
+        )
+        trackRestoration(restorationToken, reconcilePromise)
+        return
+      }
+
+      case 'signedOut':
+      case 'locked':
+      case 'checkFailed':
+      case 'logoutFailed': {
+        restorationInProgressRef.current = false
+        return
+      }
+
+      default:
+        return assertNever(status)
+    }
+  }, [
+    abortActiveController,
+    beginOperation,
+    beginTrackedCheck,
+    clearOperationController,
+    isExpired,
+    lockSession,
+    reconcileLogout,
+    trackRestoration,
+  ])
+
   useEffect(() => {
     mountedRef.current = true
     void beginTrackedCheck({
@@ -553,10 +716,44 @@ export default function SessionProvider({ children }: SessionProviderProps) {
       csrfTokenRef.current = null
       mutationInFlightRef.current = false
       checkPromiseRef.current = null
+      pageSuspendedRef.current = false
+      restorationTokenRef.current += 1
+      pendingRestorationTokenRef.current = null
+      restorationInProgressRef.current = false
+      revealApplication()
     }
   }, [abortActiveController, beginTrackedCheck])
 
-  useSessionTimeout(state, sessionEpoch, lockSession)
+  usePageLifecycle({
+    onPageHidePersisted: handlePageHidePersisted,
+    onPageShowPersisted: handlePageShowPersisted,
+    onPageShowNormal: handlePageShowNormal,
+  })
+
+  useLayoutEffect(() => {
+    if (!mountedRef.current) {
+      return
+    }
+
+    const pendingToken = pendingRestorationTokenRef.current
+    if (
+      pendingToken === null ||
+      pendingToken !== restorationTokenRef.current
+    ) {
+      return
+    }
+
+    const status = state.status
+    if (
+      (status === 'ready' || status === 'unavailable') &&
+      sessionEpochRef.current <= restorationStartEpochRef.current
+    ) {
+      return
+    }
+
+    pendingRestorationTokenRef.current = null
+    revealApplication()
+  }, [state, restorationRevision])
 
   const contextValue = useMemo<SessionContextValue>(
     () => ({
@@ -570,7 +767,10 @@ export default function SessionProvider({ children }: SessionProviderProps) {
   )
 
   return (
-    <SessionContext.Provider value={contextValue}>
+    <SessionContext.Provider
+      key={restorationRevision}
+      value={contextValue}
+    >
       {children}
     </SessionContext.Provider>
   )

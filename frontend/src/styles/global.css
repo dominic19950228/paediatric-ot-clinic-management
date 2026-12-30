@@ -30,6 +30,11 @@ body {
   min-height: 100dvh;
 }
 
+html[data-session-concealed='true'] #root {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 h1,
 h2,
 h3,

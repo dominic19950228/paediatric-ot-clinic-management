@@ -1,16 +1,25 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import type { SessionState } from './session'
 
 export const SESSION_TIMEOUT_MS = 30 * 60 * 1000
+
+export interface SessionTimeoutControls {
+  isExpired: () => boolean
+}
 
 export function useSessionTimeout(
   session: SessionState,
   sessionEpoch: number,
   onTimeout: (expectedEpoch: number) => void,
-): void {
+): SessionTimeoutControls {
   const deadlineRef = useRef<number | null>(null)
   const timerRef = useRef<number | null>(null)
   const generationRef = useRef(0)
+
+  const isExpired = useCallback((): boolean => {
+    const deadline = deadlineRef.current
+    return deadline !== null && Date.now() >= deadline
+  }, [])
 
   useEffect(() => {
     const isAuthenticated =
@@ -112,4 +121,6 @@ export function useSessionTimeout(
       window.removeEventListener('focus', handleFocus)
     }
   }, [session, sessionEpoch, onTimeout])
+
+  return { isExpired }
 }
