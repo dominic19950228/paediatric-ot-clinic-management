@@ -119,10 +119,11 @@ docker compose exec -T web python manage.py test --shuffle=27432
 | --- | --- |
 | M1 · Data and Admin | Complete. Eight models, integrity checks, admin search and repeatable import |
 | M2 · Authentication and authorisation | Complete. Session API, role resolution, restricted Admin and scoped reads |
-| M3 · Clinic REST API | Next backend slice. Daily appointments and authorised family contacts |
-| M4 · Scheduling | Validate writes, prevent overlaps, retain cancellations and audit changes |
-| M5 · Waiting list | Demonstrate A18 replacement and handle concurrent bookings |
-| M6 · React workspace | Start design alongside M3. Build sign-in and daily schedule first, then family contacts and waiting list |
+| M3 · Clinic REST API | In progress. Read-only daily appointments and authorised family contacts |
+| M3.5 · React workspace | Start after M3 acceptance. Build sign-in, session handling, a read-only daily schedule and family contacts |
+| M4 · Scheduling | Add booking, rescheduling and cancellation controls. Validate writes, prevent overlaps and audit changes |
+| M5 · Waiting list | Build the waiting list UI and API. Demonstrate A18 replacement and handle concurrent bookings |
+| M6 · Frontend refinement and UX testing | Test staff workflows, accessibility and responsive layouts, then refine the interface |
 | M7 · Reporting | Define completed hours, cancellations and waiting demand |
 | M8 · Delivery | Introduce CI earlier with feature work, then validate deployment and recovery |
 
