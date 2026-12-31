@@ -1,0 +1,89 @@
+.workspace {
+  width: 100%;
+  min-width: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(338px, 1fr);
+  gap: 20px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+  margin-top: 20px;
+}
+
+.appointments {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 17px;
+  overflow: clip;
+  background-color: var(--color-surface);
+  box-shadow: 0 3px 9px #113f3d06;
+}
+
+/* Keep the focus ring inside controls that meet the panel edge. */
+.appointments > :last-child:focus-visible,
+.appointments > :last-child button:focus-visible {
+  outline-offset: calc(-1 * var(--focus-outline-width));
+}
+
+.headingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 17px 21px 14px;
+}
+
+.heading {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-brand-dark);
+  font-size: 21px;
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.65px;
+}
+
+.details {
+  min-width: 0;
+}
+
+@media (max-width: 1120px) {
+  .grid {
+    gap: 14px;
+  }
+
+  .headingRow {
+    padding: 17px 15px 14px;
+  }
+}
+
+@media (max-width: 930px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 16px;
+  }
+
+  .details {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .grid {
+    margin-top: 12px;
+  }
+
+  .headingRow {
+    padding: 10px 12px;
+  }
+
+  .heading {
+    font-size: 16px;
+    letter-spacing: -0.35px;
+  }
+}
