@@ -1,0 +1,64 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 540px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: 22px 22px 0 0;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.dialog::backdrop {
+  background-color: rgba(11, 46, 44, 0.4);
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 23px 23px 4px;
+  box-sizing: border-box;
+}
+
+.content:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-focus);
+  outline-offset: -5px;
+  border-radius: 22px 22px 8px 8px;
+}
+
+.footer {
+  flex-shrink: 0;
+  padding-top: 12px;
+  padding-inline: 23px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}
+
+@media (max-width: 415px), (max-height: 430px) {
+  .content {
+    padding: 18px 18px 4px;
+  }
+
+  .footer {
+    padding-top: 10px;
+    padding-inline: 18px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}
