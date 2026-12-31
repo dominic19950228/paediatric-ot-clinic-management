@@ -8,7 +8,7 @@ export interface AppointmentRowProps {
   appointment: DailyAppointment
   isSelected: boolean
   isNext: boolean
-  onSelect: (code: string) => void
+  onSelect: (code: string, trigger: HTMLButtonElement) => void
 }
 
 function AppointmentRow({
@@ -32,8 +32,8 @@ function AppointmentRow({
       type="button"
       className={rowClassName}
       aria-pressed={isSelected}
-      onClick={() => {
-        onSelect(appointment.code)
+      onClick={(event) => {
+        onSelect(appointment.code, event.currentTarget)
       }}
     >
       <span className={styles.timeCell}>

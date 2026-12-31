@@ -7,7 +7,7 @@ export interface AppointmentListProps {
   appointments: readonly DailyAppointment[]
   selectedCode: string | null
   nextCode: string | null
-  onSelect: (code: string) => void
+  onSelect: (code: string, trigger: HTMLButtonElement) => void
 }
 
 function AppointmentList({
