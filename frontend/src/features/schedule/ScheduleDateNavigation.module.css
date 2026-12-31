@@ -1,0 +1,73 @@
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.arrowButton {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #c3d4ce;
+  border-radius: 9px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.arrowButton:hover:not(:disabled) {
+  background-color: #eef7f4;
+}
+
+.arrowButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.todayButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid #c3d4ce;
+  border-radius: 9px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.todayButton:hover {
+  background-color: #eef7f4;
+}
+
+.arrowButton:focus-visible,
+.todayButton:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-focus);
+  outline-offset: var(--focus-outline-offset);
+}
+
+@media (max-width: 680px) {
+  .navigation {
+    gap: 3px;
+  }
+
+  .todayButton {
+    padding-inline: 9px;
+  }
+}
