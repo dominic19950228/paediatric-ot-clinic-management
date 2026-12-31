@@ -1,0 +1,67 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.45;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.badge::before {
+  content: '';
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.scheduled {
+  background-color: var(--color-status-scheduled-bg);
+  color: var(--color-status-scheduled-text);
+}
+
+.confirmed {
+  background-color: var(--color-status-confirmed-bg);
+  color: var(--color-status-confirmed-text);
+}
+
+.completed {
+  background-color: var(--color-status-completed-bg);
+  color: var(--color-status-completed-text);
+}
+
+.cancelled {
+  background-color: var(--color-status-cancelled-bg);
+  color: var(--color-status-cancelled-text);
+}
+
+.noShow {
+  background-color: var(--color-status-no-show-bg);
+  color: var(--color-status-no-show-text);
+}
+
+@media (forced-colors: active) {
+  .badge {
+    border: 1px solid CanvasText;
+  }
+
+  .badge::before {
+    background-color: CanvasText;
+  }
+}
+
+@media (max-width: 680px) {
+  .list {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+}
