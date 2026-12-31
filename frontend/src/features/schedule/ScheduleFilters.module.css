@@ -1,0 +1,256 @@
+.filters {
+  min-width: 0;
+  width: 100%;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 21px 17px;
+}
+
+.searchField {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 18px;
+  height: 18px;
+  color: #617976;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.searchInput {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-min-height);
+  box-sizing: border-box;
+  padding: 0 10px 0 39px;
+  border: 1px solid #c3d4ce;
+  border-radius: 9px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+}
+
+.searchInput::placeholder {
+  color: #617976;
+  opacity: 1;
+}
+
+.searchInput:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.searchInput:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-focus);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.searchInput:disabled {
+  background-color: var(--color-surface-subtle);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.selectField {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.therapistField {
+  width: 126px;
+}
+
+.statusField {
+  width: 139px;
+}
+
+.select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--control-min-height);
+  box-sizing: border-box;
+  padding: 0 32px 0 12px;
+  border: 1px solid #c3d4ce;
+  border-radius: 9px;
+  background-color: var(--color-surface);
+  background-image: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.select:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.select:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-focus);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.select:disabled {
+  background-color: var(--color-surface-subtle);
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.selectChevron {
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  width: 16px;
+  height: 16px;
+  color: #617976;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.resultsBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-width: 0;
+  padding: 0 20px;
+  border-top: 1px solid var(--color-border);
+  background-color: #f6faf8;
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: var(--line-height-normal);
+}
+
+.resultCount {
+  min-width: 0;
+}
+
+.clearButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--control-min-height);
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.clearButton:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+.clearButton:focus-visible {
+  outline: var(--focus-outline-width) solid var(--color-focus);
+  outline-offset: var(--focus-outline-offset);
+}
+
+@media (forced-colors: active) {
+  .select {
+    appearance: auto;
+    -webkit-appearance: auto;
+    -moz-appearance: auto;
+  }
+
+  .selectChevron {
+    display: none;
+  }
+}
+
+@media (max-width: 1120px) {
+  .controls {
+    padding-inline: 15px;
+  }
+}
+
+@media (min-width: 931px) and (max-width: 1050px) {
+  .therapistField {
+    width: 103px;
+  }
+
+  .statusField {
+    width: 130px;
+  }
+}
+
+@media (max-width: 680px) {
+  .controls {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 12px 12px;
+  }
+
+  .searchField {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  .searchInput {
+    font-size: 16px;
+  }
+
+  .therapistField,
+  .statusField {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+
+  .select {
+    padding: 0 27px 0 10px;
+    font-size: 13px;
+  }
+
+  .selectChevron {
+    right: 8px;
+  }
+
+  .resultsBar {
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 355px) {
+  .select {
+    padding: 0 24px 0 8px;
+    font-size: 12px;
+  }
+
+  .selectChevron {
+    right: 6px;
+  }
+}
