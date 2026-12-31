@@ -1,0 +1,35 @@
+.columns {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (width > 680px) {
+  .columns {
+    --appointment-row-columns: minmax(0, 1.16fr) minmax(0, 1.88fr)
+      minmax(0, 1fr) minmax(0, 1.08fr) 12px;
+
+    display: grid;
+    grid-template-columns: var(--appointment-row-columns);
+    align-items: center;
+    gap: 9px;
+    padding-inline: 21px;
+  }
+}
+
+@media (width > 680px) and (max-width: 1120px) {
+  .columns {
+    --appointment-row-columns: minmax(0, 1.23fr) minmax(0, 1.5fr)
+      minmax(0, 0.95fr) minmax(0, 1.15fr) 12px;
+
+    gap: 6px;
+    padding-inline: 14px;
+  }
+}
+
+@media (width > 680px) and (max-width: 930px) {
+  .columns {
+    --appointment-row-columns: minmax(0, 1.25fr) minmax(0, 1.6fr)
+      minmax(0, 1fr) minmax(0, 1fr) 12px;
+  }
+}

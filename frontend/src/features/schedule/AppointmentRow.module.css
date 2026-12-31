@@ -1,18 +1,8 @@
 .row {
-  --appointment-row-columns: minmax(0, 1.16fr) minmax(0, 1.88fr)
-    minmax(0, 1fr) minmax(0, 1.08fr) 12px;
-
   position: relative;
-  display: grid;
-  grid-template-columns: var(--appointment-row-columns);
-  width: 100%;
-  min-width: 0;
   min-height: 67px;
-  box-sizing: border-box;
-  align-items: center;
-  gap: 9px;
   margin: 0;
-  padding: 12px 21px;
+  padding-block: 12px;
   border: 0;
   border-top: 1px solid var(--color-border);
   background-color: var(--color-surface);
@@ -136,30 +126,21 @@
 
 @media (max-width: 1120px) {
   .row {
-    --appointment-row-columns: minmax(0, 1.23fr) minmax(0, 1.5fr)
-      minmax(0, 0.95fr) minmax(0, 1.15fr) 12px;
-
-    gap: 6px;
-    padding: 12px 14px;
     font-size: 13px;
-  }
-}
-
-@media (max-width: 930px) and (min-width: 681px) {
-  .row {
-    --appointment-row-columns: minmax(0, 1.25fr) minmax(0, 1.6fr)
-      minmax(0, 1fr) minmax(0, 1fr) 12px;
   }
 }
 
 @media (max-width: 680px) {
   .row {
+    display: grid;
     grid-template-columns: minmax(0, 1fr) auto 12px;
     grid-template-areas:
       'client status arrow'
       'time room arrow';
+    align-items: center;
     gap: 3px 7px;
-    padding: 13px 12px;
+    padding-block: 13px;
+    padding-inline: 12px;
   }
 
   .timeCell {

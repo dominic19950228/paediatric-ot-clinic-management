@@ -1,0 +1,36 @@
+.list {
+  width: 100%;
+  min-width: 0;
+}
+
+.headers {
+  padding-block: 10px;
+  border-top: 1px solid var(--color-border);
+  background-color: #f6f9f8;
+  color: #496461;
+  font-size: 12px;
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+}
+
+.appointments {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 680px) {
+  .headers {
+    display: none;
+  }
+}

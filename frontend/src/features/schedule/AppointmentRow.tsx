@@ -1,6 +1,7 @@
 import type { DailyAppointment } from '../../api/appointments'
 import AppointmentStatusBadge from './AppointmentStatusBadge'
 import AppointmentTime from './AppointmentTime'
+import gridStyles from './AppointmentGrid.module.css'
 import styles from './AppointmentRow.module.css'
 
 export interface AppointmentRowProps {
@@ -18,9 +19,13 @@ function AppointmentRow({
 }: AppointmentRowProps) {
   const therapistCode = appointment.therapist_code ?? '—'
   const roomCode = appointment.room_code ?? '—'
-  const rowClassName = isSelected
-    ? `${styles.row} ${styles.selected}`
-    : styles.row
+  const rowClassName = [
+    gridStyles.columns,
+    styles.row,
+    isSelected ? styles.selected : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <button
